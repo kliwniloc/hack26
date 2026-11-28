@@ -28,8 +28,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .wordmark img { flex: none; }
 .brand-dot { color: var(--leaf); }
 .header-actions { display: flex; align-items: center; gap: clamp(10px, 2vw, 24px); }
-.scene-bar, .back-top { font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .09em; }
-.back-top:hover { color: var(--leaf); }
+.scene-bar { font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .09em; }
 
 .hero {
   position: relative;
@@ -198,12 +197,9 @@ legend { padding: 0; font: 11px/1.4 var(--mono); text-transform: uppercase; lett
 .mission-copy p { line-height: 1.6; text-wrap: pretty; }
 .mission-copy p:first-child { font-size: clamp(17px, 2vw, 21px); }
 .mission-copy p + p { margin-top: 16px; color: var(--muted); }
-.mission-sprout { position: absolute; pointer-events: none; right: clamp(0px, 4vw, 56px); bottom: 0; color: var(--leaf); opacity: .13; }
-.mission-sprout svg { display: block; width: 160px; height: 160px; }
-footer { background: var(--chrome); color: var(--muted); border-top: 1px solid var(--line); }
-.footer-inner { min-height: 85px; display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 14px; }
-footer .wordmark { color: var(--ink); }
-.back-top { display: flex; gap: 8px; align-items: center; }
+#configure { position: relative; }
+.giving-sprout { position: absolute; pointer-events: none; right: clamp(14px, 4vw, 56px); bottom: 0; width: clamp(68px, 10vw, 128px); color: var(--leaf); opacity: .13; }
+.giving-sprout svg { display: block; width: 100%; height: auto; }
 
 @media (max-width: 850px) {
   :root { --frame: calc(100% - 56px); }
@@ -232,9 +228,6 @@ footer .wordmark { color: var(--ink); }
   .step h3 { margin-top: 14px; }
   .demo-layout, .mission-grid { grid-template-columns: 1fr; gap: 25px; }
   .preview { margin-right: 6px; }
-  .mission-sprout { right: -22px; }
-  .footer-inner { flex-wrap: wrap; padding-block: 20px; gap: 16px; }
-  .footer-inner > span { order: 1; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

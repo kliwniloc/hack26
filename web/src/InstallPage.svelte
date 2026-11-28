@@ -3,6 +3,7 @@
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
   import { hasMix, setupArgs } from './estimate.svelte.js';
 
   const siteBase = import.meta.env.BASE_URL;
@@ -54,7 +55,7 @@ Check with claude plugin list. ${setupStep} If you can't run the commands, show 
 </svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" id="top">
   <div class="header-inner">
     <Wordmark />
     <div class="header-actions">
@@ -106,6 +107,8 @@ Check with claude plugin list. ${setupStep} If you can't run the commands, show 
     </section>
   </div>
 </main>
+
+<SiteFooter />
 
 <style>
   .install-page { position: relative; isolation: isolate; min-height: calc(100svh - 72px); background: var(--paper); }
