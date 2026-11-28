@@ -2,19 +2,17 @@
   import { create as createQr } from 'qrcode';
   import DonationGrove from './DonationGrove.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
-  import { causes } from './charities.js';
-  import { donationAccounts } from './donation-accounts.js';
-  import { decimalAmount, donationPath, epcPayload, parseDonationAmount, transferReference } from './donation.js';
+  import { decimalAmount, donationPath, epcPayload, parseDonationAmount } from './donation.js';
   import { formatEuro } from './giving.js';
 
   const siteBase = import.meta.env.BASE_URL;
-  let { charity, params } = $props();
-  const account = $derived(charity ? donationAccounts[charity.id] : null);
+  let { charity, causeLabel, catalogUnavailable, params } = $props();
+  const account = $derived(charity?.donation);
   const cents = $derived(parseDonationAmount(params));
   const invalidAmount = $derived(params.has('amount') && cents === null);
   const fields = $derived(account ? [
     ['Recipient', account.recipient], ['IBAN', account.iban], ['BIC / SWIFT', account.bic], ['Bank', account.bank],
-    ['Reference', transferReference(account)], ...(cents === null ? [] : [['Amount', decimalAmount(cents)]]),
+    ['Reference', account.reference], ...(cents === null ? [] : [['Amount', decimalAmount(cents)]]),
   ] : []);
   const qr = $derived(account && cents !== null ? renderQr(epcPayload(account, cents)) : null);
   let copyStatus = $state('');
@@ -42,7 +40,7 @@
 </script>
 
 <svelte:head>
-  <title>{charity ? `Donate to ${charity.name}` : 'Donation page not found'} · Attention</title>
+  <title>{charity ? `Donate to ${charity.name}` : catalogUnavailable ? 'Donation details unavailable' : 'Donation page not found'} · Attention</title>
   <meta name="referrer" content="no-referrer" />
 </svelte:head>
 
@@ -59,7 +57,7 @@
   <div class="container donation-content">
     {#if charity && account}
       <div class="intro">
-        <p class="eyebrow">Direct donation <span aria-hidden="true">/</span> {causes[charity.cause]}</p>
+        <p class="eyebrow">Direct donation <span aria-hidden="true">/</span> {causeLabel}</p>
         <h1>Give to <em>{charity.name}</em></h1>
         <p>{charity.description}</p>
       </div>
@@ -103,6 +101,12 @@
           <p>No scanner, or viewing this on your phone? Use the bank details to make the transfer manually.</p>
           <p class="transfer-note"><strong>Review before sending.</strong> Check the recipient, IBAN, and amount in your bank. If your bank reports a mismatch, stop and verify the details with the charity. Nothing is sent from this site.</p>
         </section>
+      </div>
+    {:else if catalogUnavailable}
+      <div class="intro">
+        <p class="eyebrow">Direct donation</p>
+        <h1>Donation details <em>unavailable.</em></h1>
+        <p>We couldn’t load the charity catalog. Reload the page to try again.</p>
       </div>
     {:else}
       <div class="intro">

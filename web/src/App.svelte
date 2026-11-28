@@ -1,10 +1,13 @@
 <script>
   import { onMount } from 'svelte';
   import GivingConfigurator from './GivingConfigurator.svelte';
+  import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import { loadCharityCatalog } from './charity-catalog.js';
   import { formatEuro } from './giving.js';
 
   const siteBase = import.meta.env.BASE_URL;
+  let catalogRequest = $state(loadCharityCatalog(siteBase));
   const steps = [
     { title: 'Connect your agent', icon: 'terminal', text: 'The planned extension will use the token usage data available from Claude Code or another supported coding agent.' },
     { title: 'Pick a percentage', icon: 'percent', text: 'Choose a share of your estimated token spend as your giving goal. Start with whatever feels right for you.' },
@@ -40,6 +43,24 @@
   let typed = $state(0);
   let showCursor = $state(true);
   let typingTimer;
+  let hero, sceneArt, heroContent, heroTitle;
+  let birdLaneY = $state();
+  let birdRiseFactor = $state(1);
+
+  function positionBirdLane() {
+    const art = sceneArt.getBoundingClientRect();
+    if (!art.height) return;
+    // Fit the wing frames (-5 to +8 art units) between the hero edge and title.
+    // Flatten the flight's 17-unit climb when the art is cropped to a short sky.
+    const inArt = y => (y - art.top) * 256 / art.height;
+    const top = inArt(hero.getBoundingClientRect().top + 8);
+    const bottom = inArt(heroTitle.getBoundingClientRect().top - 12);
+    const rise = Math.min(17, Math.max(0, Math.floor(bottom - top - 15)));
+    const minY = Math.ceil(top + 5 + rise);
+    const maxY = Math.floor(bottom - 8);
+    birdRiseFactor = rise / 17;
+    birdLaneY = Math.min(maxY, Math.max(76, minY));
+  }
 
   function finishTitle() {
     clearTimeout(typingTimer);
@@ -71,7 +92,14 @@
     sync();
     if (!paused) typingTimer = setTimeout(typeNext, 230);
     motion.addEventListener('change', sync);
+    positionBirdLane();
+    const observer = new ResizeObserver(positionBirdLane);
+    observer.observe(hero);
+    observer.observe(sceneArt);
+    observer.observe(heroContent, { box: 'border-box' });
+    observer.observe(heroTitle);
     return () => {
+      observer.disconnect();
       clearTimeout(typingTimer);
       motion.removeEventListener('change', sync);
     };
@@ -97,7 +125,7 @@
     {:else if name === 'percent'}
       <path d="M2 2h4v4H2zm1 1v2h2V3zm7 7h4v4h-4zm1 1v2h2v-2z" fill-rule="evenodd"/><path d="M12 2h2v2h-2v2h-2v2H8v2H6v2H4v2H2v-2h2v-2h2V8h2V6h2V4h2z"/>
     {:else if name === 'sprout'}
-      <path d="M8 13V9H5V8H3V6H2V3h4v1h2v2h1V4h2V3h3v4h-1v2h-3v4h4v2H3v-2z"/>
+      <path d="M8 16V9H5V8H3V6H2V3h4v1h2v2h1V4h2V3h3v4h-1v2h-3v7z"/>
     {:else}
       <path d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z"/>
       <path d="M2 4h2v2H2z" fill="var(--pixel-shine, #f2f5e7)"/>
@@ -112,27 +140,35 @@
   </span>
 {/snippet}
 
+{#snippet catalogStatus(failed)}
+  <section class="section catalog-status" aria-labelledby="catalog-status-title">
+    <div class="container section-heading">
+      <p class="eyebrow section-index"><span>03</span> GIVING CONFIGURATOR</p>
+      <h2 id="catalog-status-title">Build your giving <em>mix.</em></h2>
+      <p role="status">{failed ? 'The charity catalog is temporarily unavailable.' : 'Loading the charity catalog…'}</p>
+      {#if failed}
+        <button type="button" class="button button-bright" onclick={() => { catalogRequest = loadCharityCatalog(siteBase); }}>Try again</button>
+      {/if}
+    </div>
+  </section>
+{/snippet}
+
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-header" id="top">
   <div class="header-inner">
     <a class="wordmark" href="#top" aria-label="Attention home">{@render pixelIcon('tree')}<span>attention<span class="brand-dot">.</span></span></a>
     <div class="header-actions">
-      <nav aria-label="Main navigation">
-        <a class="nav-text" href="#how">How it works</a>
-        <a class="nav-text" href="#configure">Giving mix</a>
-        <a class="nav-text" href="#mission">The mission</a>
-        <a class="nav-demo" href="#demo">Try the demo {@render arrow()}</a>
-      </nav>
+      <SiteNav />
       <ThemeToggle />
     </div>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero" aria-labelledby="hero-title" class:paused>
+  <section class="hero" aria-labelledby="hero-title" bind:this={hero} class:paused>
     <div class="scene" aria-hidden="true">
-      <div class="scene-art">
+      <div class="scene-art" bind:this={sceneArt}>
         <svg viewBox="0 0 432 256" shape-rendering="crispEdges">
           <defs>
             <mask id="day-sky-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="432" height="256" style="mask-type: luminance">
@@ -153,14 +189,18 @@
                 </g>
               {/each}
             </g>
-            <g class="bird-flight">
-              {#each birds as [x, y, delay]}
-                <g transform="translate({x} {y})" style:--wing-delay="-{delay}s">
-                  <path class="bird-wing" d="M0 0h2v1h1v1h1V1h1V0h2v1H5v1H4v1H3V2H2V1H0z" />
-                  <path class="bird-wing bird-wing-down" d="M3 0h1v1h1v1h2v1H5V2H4V1H3v1H2v1H0V2h2V1h1z" />
+            {#if birdLaneY !== undefined}
+              <g transform="translate(0 {birdLaneY})">
+                <g class="bird-flight" style:--bird-rise={birdRiseFactor}>
+                  {#each birds as [x, y, delay]}
+                    <g transform="translate({x} {y})" style:--wing-delay="-{delay}s">
+                      <path class="bird-wing" d="M0 0h2v1h1v1h1V1h1V0h2v1H5v1H4v1H3V2H2V1H0z" />
+                      <path class="bird-wing bird-wing-down" d="M3 0h1v1h1v1h2v1H5V2H4V1H3v1H2v1H0V2h2V1h1z" />
+                    </g>
+                  {/each}
                 </g>
-              {/each}
-            </g>
+              </g>
+            {/if}
           </g>
           <g class="ripples" fill="none">
             {#each ripples as [d, speed, delay]}
@@ -181,15 +221,15 @@
       {/each}
     </div>
 
-    <div class="hero-content">
-      <h1 id="hero-title" aria-label="{titleTop} {titleBottom}">
+    <div class="hero-content" bind:this={heroContent}>
+      <h1 id="hero-title" bind:this={heroTitle} aria-label="{titleTop} {titleBottom}">
         {@render titleLine(titleTop, 0)}
         <em>{@render titleLine(titleBottom, titleTop.length, true)}</em>
       </h1>
       <p class="hero-description">Turn a little of what you spend on AI coding into a habit of giving. Set a percentage, get a gentle reminder, and donate on your own terms.</p>
       <div class="hero-actions">
-        <a class="button button-bright" href="#how">See how it works {@render arrow('down')}</a>
-        <a class="button button-outline" href="#demo">Try the demo {@render arrow()}</a>
+        <a class="button button-bright" href={`${siteBase}install/`}>Install {@render arrow()}</a>
+        <a class="button button-outline" href="#how">See how it works {@render arrow('down')}</a>
       </div>
     </div>
 
@@ -266,7 +306,15 @@
     </div>
   </section>
 
-  <GivingConfigurator />
+  <div id="configure">
+    {#await catalogRequest}
+      {@render catalogStatus(false)}
+    {:then catalog}
+      <GivingConfigurator {catalog} />
+    {:catch}
+      {@render catalogStatus(true)}
+    {/await}
+  </div>
 
   <section class="mission section" id="mission" aria-labelledby="mission-title">
     <div class="container mission-grid">
@@ -275,11 +323,12 @@
         <h2 id="mission-title">Give back as<br />you <em>build.</em></h2>
       </div>
       <div class="mission-copy">
-        <p>AI coding uses energy. Attention is a way to respond by building a regular habit of giving to climate and conservation work.</p>
-        <p class="mission-secondary">A donation isn’t a verified carbon offset. You can use the giving configurator to plan support for causes that matter to you.</p>
+        <p>AI coding uses electricity, and some of it still comes from fossil fuels. It raises ethical questions, too: whose work goes into training these tools, who benefits from them, and who bears the costs?</p>
+        <p>Attention is all They need is a way to respond by doing some good in return. The idea is simple: set aside a small percentage of what you spend on AI coding and give it to organizations doing work you believe in.</p>
+        <p>That might mean protecting forests, supporting medical care, or helping people get a meal. You choose where the money goes. The goal is to make giving a regular part of how we build, rather than something we only do when we remember.</p>
       </div>
-      <div class="mission-sprout">{@render pixelIcon('sprout')}</div>
     </div>
+    <div class="mission-sprout">{@render pixelIcon('sprout')}</div>
   </section>
 </main>
 

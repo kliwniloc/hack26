@@ -22,8 +22,8 @@ export function decimalAmount(cents) {
 }
 
 export function donationPath(id, base = '/') {
-  // In a subdirectory build, link directly to the static directory index.
-  return `${base}donate/${encodeURIComponent(id)}${base === '/' ? '' : '/'}`;
+  // Link directly to the generated directory index without an HTTP redirect.
+  return `${base}donate/${encodeURIComponent(id)}/`;
 }
 
 export function donationHref(id, cents, base = '/') {
@@ -34,14 +34,10 @@ export function charityIdFromPath(path) {
   return /^\/donate\/([a-z0-9-]+)\/?$/.exec(path)?.[1] ?? null;
 }
 
-export function transferReference(account) {
-  return account.reference ?? 'Spende';
-}
-
 export function epcPayload(account, cents) {
   // EPC069-12 v3.1, payload version 002: UTF-8 SEPA Credit Transfer.
   // Leave both the four-letter purpose and structured reference blank; the
   // charity's requested reference belongs in the unstructured remittance line.
   return ['BCD', '002', '1', 'SCT', account.bic, account.recipient, account.iban,
-    `EUR${decimalAmount(cents)}`, '', '', transferReference(account)].join('\n');
+    `EUR${decimalAmount(cents)}`, '', '', account.reference].join('\n');
 }

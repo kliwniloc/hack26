@@ -13,7 +13,7 @@ site=hack26
 base="/~${account}/${site}/"
 destination="${account}@lxhalle.in.tum.de:/u/halle/${account}/home_page/html-data/${site}/"
 
-# Keep the subdirectory build separate from local dist/ (used by PocketBase).
+# Keep the subdirectory build separate from the local preview in dist/.
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 npm run build -- --base="$base" --outDir="$stage/dist" --emptyOutDir

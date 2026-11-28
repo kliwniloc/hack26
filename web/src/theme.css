@@ -30,9 +30,6 @@
   --hero-muted: #244231;
   --hero-overlay: radial-gradient(ellipse 43% 36% at 50% 44%, #f9f3df80, #f9f3df42 62%, transparent), linear-gradient(0deg, #f6f4e8 0 48px, #f6f4e800 110px);
   --hero-text-shadow: #fff8de9c;
-  --hero-outline: #678252;
-  --hero-secondary: #f7f7e5ca;
-  --hero-secondary-hover: #fcfaed;
   --hero-footer-line: #56744a6b;
   --hero-button-shadow: #1c35259c;
   --hero-particle: #fff3c8;
@@ -73,9 +70,6 @@
   --hero-muted: #e1e6d3;
   --hero-overlay: radial-gradient(ellipse 58% 55% at 50% 40%, #081b17bd, #081b1748 64%, transparent), linear-gradient(0deg, #091b17e8, transparent 23%, transparent 86%, #091b1752);
   --hero-text-shadow: #0a170f84;
-  --hero-outline: #8da27e;
-  --hero-secondary: #14251dcc;
-  --hero-secondary-hover: #293e2a;
   --hero-footer-line: #a0be7f40;
   --hero-button-shadow: #07180c;
   --hero-particle: #f8e59f;

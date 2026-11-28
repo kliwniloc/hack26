@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { create } from 'qrcode';
-import { charities } from '../src/charities.js';
-import { donationAccounts } from '../src/donation-accounts.js';
+import catalog from '../public/data/charities.json' with { type: 'json' };
 import { charityIdFromPath, donationHref, epcPayload, parseDonationAmount } from '../src/donation.js';
 
 const parse = query => parseDonationAmount(new URLSearchParams(query));
@@ -16,16 +15,14 @@ test('donation links accept exactly one decimal euro amount and preserve whole c
   }
   assert.equal(parse('amount=1&amount=2'), null);
   assert.equal(parse(''), null);
-  assert.equal(donationHref('nabu', 1250), '/donate/nabu?amount=12.50');
+  assert.equal(donationHref('nabu', 1250), '/donate/nabu/?amount=12.50');
   assert.equal(donationHref('nabu', 1250, '/~wilk/hack26/'), '/~wilk/hack26/donate/nabu/?amount=12.50');
   assert.throws(() => donationHref('nabu', 0), RangeError);
   assert.throws(() => donationHref('nabu', 1.5), RangeError);
 });
 
 test('each supported charity has a route and an EPC-compatible donation account', () => {
-  assert.deepEqual(Object.keys(donationAccounts).sort(), charities.map(({ id }) => id).sort());
-  for (const { id } of charities) {
-    const account = donationAccounts[id];
+  for (const { id, donation: account } of catalog.charities) {
     assert.equal(charityIdFromPath(new URL(donationHref(id, 1), 'https://example.org').pathname), id);
     assert.match(account.iban, /^DE\d{20}$/);
     const rearranged = account.iban.slice(4) + account.iban.slice(0, 4).replace('DE', '1314');
@@ -42,8 +39,9 @@ test('each supported charity has a route and an EPC-compatible donation account'
 
 test('EPC QR payload keeps requested references and never takes bank details from the URL', () => {
   const cents = parse('amount=12.50&iban=DE00000000000000000000&recipient=Other&reference=Other');
-  assert.deepEqual(epcPayload(donationAccounts.nabu, cents).split('\n'), [
+  const account = id => catalog.charities.find(charity => charity.id === id).donation;
+  assert.deepEqual(epcPayload(account('nabu'), cents).split('\n'), [
     'BCD', '002', '1', 'SCT', 'BFSWDE33XXX', 'NABU e.V.', 'DE65370205000008051805', 'EUR12.50', '', '', 'Naturschutz',
   ]);
-  assert.match(epcPayload(donationAccounts.msf, cents), /Ärzte ohne Grenzen e\.V\./u);
+  assert.match(epcPayload(account('msf'), cents), /Ärzte ohne Grenzen e\.V\./u);
 });

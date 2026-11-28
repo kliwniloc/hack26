@@ -1,10 +1,11 @@
 <script>
-  import { causes, charities, suggestedMix } from './charities.js';
   import { donationHref, donationPath } from './donation.js';
   import { allocateMonthly, budgetToCents, formatEuro, maxBudget, rebalanceShares, setShare, splitEvenly } from './giving.js';
 
   const siteBase = import.meta.env.BASE_URL;
-  const catalog = Object.fromEntries(charities.map(charity => [charity.id, charity]));
+  let { catalog } = $props();
+  const { causes, charities } = $derived(catalog);
+  const byId = $derived(Object.fromEntries(charities.map(charity => [charity.id, charity])));
   const colors = ['#bce88b', '#85c9ab', '#e9c881', '#a1cfa1', '#88c6ce', '#dfaa94', '#ccd789', '#bdb4e0'];
 
   let cause = $state('all');
@@ -12,6 +13,7 @@
   let evenMode = true;
   let editAnchor = null;
   let budget = $state(100);
+  const causeCounts = $derived(Object.fromEntries(Object.keys(causes).map(key => [key, charities.filter(charity => charity.cause === key).length])));
   let shown = $derived(cause === 'all' ? charities : charities.filter(charity => charity.cause === cause));
   let selected = $derived(new Set(entries.map(({ id }) => id)));
   let budgetCents = $derived(budgetToCents(budget));
@@ -37,13 +39,6 @@
     return entries.find(entry => entry.id === id).percent;
   }
 
-  function loadMix() {
-    cause = 'all';
-    editAnchor = null;
-    entries = suggestedMix.map(entry => ({ ...entry }));
-    evenMode = false;
-  }
-
   function evenSplit() {
     editAnchor = null;
     entries = splitEvenly(entries);
@@ -51,7 +46,7 @@
   }
 </script>
 
-<section class="section configurator" id="configure" aria-labelledby="configure-title">
+<section class="section configurator" aria-labelledby="configure-title">
   <div class="container">
     <div class="section-heading">
       <p class="eyebrow section-index"><span>03</span> GIVING CONFIGURATOR</p>
@@ -72,7 +67,7 @@
           <label for="cause-filter">Filter by cause</label>
           <select id="cause-filter" bind:value={cause}>
             <option value="all">All causes ({charities.length})</option>
-            {#each Object.entries(causes) as [key, label] (key)}<option value={key}>{label}</option>{/each}
+            {#each Object.entries(causes) as [key, label] (key)}<option value={key}>{label} ({causeCounts[key]})</option>{/each}
           </select>
         </div>
         <div class="charity-list" role="group" aria-labelledby="pick-title">
@@ -100,10 +95,6 @@
             </div>
           {/each}
         </div>
-        <div class="preset">
-          <button class="small-action" type="button" onclick={loadMix}>{selected.size ? 'Replace with suggested mix' : 'Load suggested mix'}</button>
-          <p>An example split across eight charities.</p>
-        </div>
       </div>
 
       <div class="config-plan">
@@ -120,13 +111,13 @@
             <div class="share-list">
               {#each entries as entry (entry.id)}
                 <div class="share-row">
-                  <label for="slider-{entry.id}">{catalog[entry.id].name}</label>
+                  <label for="slider-{entry.id}">{byId[entry.id].name}</label>
                   <input id="slider-{entry.id}" class="share-slider" type="range" min="0" max="100" step="1" value={entry.percent}
                     style:--share="{entry.percent}%" aria-valuetext="{entry.percent}%" aria-describedby="balance-tip" disabled={entries.length === 1}
                     oninput={event => adjustShare(entry.id, event.currentTarget.valueAsNumber)} />
                   <span class="number-control share-value">
                     <input type="number" min="0" max="100" step="1" inputmode="numeric" value={entry.percent} disabled={entries.length === 1}
-                      aria-label="Exact percentage for {catalog[entry.id].name}" onchange={event => {
+                      aria-label="Exact percentage for {byId[entry.id].name}" onchange={event => {
                         const input = event.currentTarget;
                         input.value = String(adjustShare(entry.id, input.valueAsNumber));
                       }} />
@@ -172,13 +163,13 @@
               <tbody>
                 {#each breakdown as row, index (row.id)}
                   <tr>
-                    <th scope="row"><span class="swatch" style:background={colors[index % colors.length]} aria-hidden="true"></span>{catalog[row.id].name}</th>
+                    <th scope="row"><span class="swatch" style:background={colors[index % colors.length]} aria-hidden="true"></span>{byId[row.id].name}</th>
                     <td>{row.percent}%</td>
                     <td>
                       {formatEuro(row.cents)}
                       {#if row.cents > 0}
                         <a class="transfer-link" href={donationHref(row.id, row.cents, siteBase)} target="_blank" rel="noopener noreferrer"
-                          aria-label="Open bank transfer details for {formatEuro(row.cents)} to {catalog[row.id].name} (opens in a new tab)">Bank transfer <span aria-hidden="true">↗</span></a>
+                          aria-label="Open bank transfer details for {formatEuro(row.cents)} to {byId[row.id].name} (opens in a new tab)">Bank transfer <span aria-hidden="true">↗</span></a>
                       {/if}
                     </td>
                   </tr>
@@ -188,7 +179,6 @@
           {:else}
             <p class="panel-note" role="status">Select your charities to see the amount each would receive.</p>
           {/if}
-          <p class="overview-note">These are example amounts. Bank transfer links use the amount shown; you can change it before scanning. Nothing is sent from this site.</p>
         </div>
       </div>
     </div>
@@ -202,7 +192,7 @@
   .config-plan { display: grid; gap: 16px; min-width: 0; }
   .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); padding: clamp(14px, 2.5vw, 26px); box-shadow: 3px 3px 0 var(--panel-shadow); }
   .panel-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 14px; }
-  .panel-index, .selection-count, .picker-controls label, .budget-totals span, .overview-note { font: 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .panel-index, .selection-count, .picker-controls label, .budget-totals span { font: 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
   .panel-index { color: var(--leaf); margin-bottom: 5px; }
   .selection-count { padding: 4px 7px; color: var(--leaf); background: var(--surface-tint); white-space: nowrap; }
   .picker-controls { display: grid; gap: 6px; margin-top: 20px; }
@@ -221,7 +211,7 @@
   .charity-copy { display: grid; gap: 4px; }
   .charity-copy strong { line-height: 1.25; }
   .charity-copy small { color: var(--leaf); font: 11px/1.3 var(--mono); }
-  .charity-copy > span, .charity-about p, .panel-note, .preset p { color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .charity-copy > span, .charity-about p, .panel-note { color: var(--muted); font-size: 14px; line-height: 1.45; }
   .charity-about { margin: 0 11px 5px 38px; }
   .charity-about summary, .charity-about a { width: fit-content; padding-block: 8px; color: var(--leaf); font-size: 13px; font-weight: 650; }
   .charity-about summary { cursor: pointer; }
@@ -231,7 +221,6 @@
   .charity-about:not([open]) .charity-links { display: none; }
   .charity-about a { display: inline-block; text-decoration: underline; text-underline-offset: .18em; }
   .charity-about a:hover { color: var(--ink); }
-  .preset { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
   .small-action { border: 1px solid var(--line-strong); background: var(--surface-subtle); min-height: 38px; padding: 6px 10px; font-weight: 650; font-size: 14px; }
   .small-action:hover:not(:disabled) { border-color: var(--leaf); background: var(--surface-tint); }
   .small-action:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
@@ -268,8 +257,7 @@
   .mix-table td { font-variant-numeric: tabular-nums; }
   .transfer-link { display: block; color: var(--leaf); font-size: 12px; font-weight: 650; padding-block: 3px; text-decoration: underline; text-underline-offset: .18em; }
   .swatch { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; border: 1px solid var(--line-strong); }
-  .overview .panel-note, .overview-note { color: var(--muted); }
-  .overview-note { margin-top: 14px; text-transform: none; letter-spacing: 0; }
+  .overview .panel-note { color: var(--muted); }
   @media (forced-colors: none) {
     .share-slider {
       appearance: none;

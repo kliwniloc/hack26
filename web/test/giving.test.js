@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { charities, suggestedMix } from '../src/charities.js';
+import catalog from '../public/data/charities.json' with { type: 'json' };
 import { allocateMonthly, budgetToCents, maxBudget, rebalanceShares, setShare, splitEvenly } from '../src/giving.js';
 
+const { causes, charities } = catalog;
 const entries = (...percentages) => percentages.map((percent, index) => ({ id: String(index), percent }));
 
-test('suggested mix uses catalog charities and matches the €100 example', () => {
-  assert.equal(charities.length, 15);
-  assert.equal(new Set(charities.map(({ id }) => id)).size, 15);
-  assert.ok(suggestedMix.every(({ id }) => charities.some(charity => charity.id === id)));
-  const result = allocateMonthly(suggestedMix, 10_000);
-  assert.deepEqual(result.map(({ cents }) => cents), [2000, 2000, 1500, 1000, 1000, 1000, 1000, 500]);
+test('catalog has unique route IDs and every cause has charities', () => {
+  assert.equal(new Set(charities.map(({ id }) => id)).size, charities.length);
+  for (const { id, cause } of charities) {
+    assert.match(id, /^[a-z0-9-]+$/);
+    assert.ok(Object.hasOwn(causes, cause), id);
+  }
+  for (const cause of Object.keys(causes)) {
+    assert.ok(charities.some(charity => charity.cause === cause), cause);
+  }
 });
 
 test('every charity has an expanded profile and an HTTPS website', () => {
