@@ -4,6 +4,7 @@
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
   import { loadCharityCatalog } from './charity-catalog.js';
   import { formatEuro } from './giving.js';
 
@@ -125,7 +126,6 @@
 {#snippet arrow(direction = 'diagonal')}
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
     {#if direction === 'down'}<path d="M8 2v11m-4-4 4 4 4-4" />
-    {:else if direction === 'up'}<path d="M8 14V3m-4 4 4-4 4 4" />
     {:else}<path d="M4 12l8-8M5 4h7v7" />{/if}
   </svg>
 {/snippet}
@@ -323,6 +323,7 @@
     {:catch}
       {@render catalogStatus(true)}
     {/await}
+    <div class="giving-sprout">{@render pixelIcon('sprout')}</div>
   </div>
 
   <section class="mission section" id="mission" aria-labelledby="mission-title">
@@ -337,14 +338,7 @@
         <p>That might mean protecting forests, supporting medical care, or helping people get a meal. You choose where the money goes. The goal is to make giving a regular part of how we build, rather than something we only do when we remember.</p>
       </div>
     </div>
-    <div class="mission-sprout">{@render pixelIcon('sprout')}</div>
   </section>
 </main>
 
-<footer>
-  <div class="container footer-inner">
-    <Wordmark href="#top" />
-    <span>Made for people who build.</span>
-    <a class="back-top" href="#top">Back to top {@render arrow('up')}</a>
-  </div>
-</footer>
+<SiteFooter home />

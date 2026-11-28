@@ -3,6 +3,7 @@
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
 
   const siteBase = import.meta.env.BASE_URL;
   const repository = 'kliwniloc/hack26';
@@ -48,7 +49,7 @@ Check with claude plugin list. Tell me to start a new Claude Code session and ru
 </svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" id="top">
   <div class="header-inner">
     <Wordmark />
     <div class="header-actions">
@@ -100,6 +101,8 @@ Check with claude plugin list. Tell me to start a new Claude Code session and ru
     </section>
   </div>
 </main>
+
+<SiteFooter />
 
 <style>
   .install-page { position: relative; isolation: isolate; min-height: calc(100svh - 72px); background: var(--paper); }
