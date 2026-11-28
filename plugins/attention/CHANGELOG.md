@@ -8,6 +8,7 @@ Aligned with the website (one giving model, one charity catalog, one donation pa
 - **Rates per 1M weighted tokens:** light €0.025, standard €0.05 (default), generous €0.10, committed €0.25, or custom. "Token-units" are now called weighted tokens (input ×1, cache write ×1.25, cache read ×0.1, output ×5).
 - **One charity catalog** (22 charities) in `data/charities.json`, which the website serves too. Transfers use each charity's requested reference. Custom charities are no longer supported.
 - **Donations open the website's page** (`/donate/<id>/?amount=…`, address set by `homepage` in plugin.json or `/attention:config site <url>`). The local donation page is gone; the panel and `qr.txt` still show the QR code.
+- **Reminders:** the "still waiting" reminder shows at every new session while a bucket is full and not donated; the notice after a reply shows once per bucket.
 - **Warmer messages:** "you've filled a €10.00 bucket for …", "your €10.00 for … is still waiting. No rush", "did your €10.00 reach …?".
 - The panel's Settings pane has the four presets, the bucket size and a target share per favorite.
 - Data from 0.3.0 and earlier is not migrated: run `/attention:setup` again.

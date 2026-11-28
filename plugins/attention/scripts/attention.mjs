@@ -23,7 +23,7 @@ import {
   BUCKET_PRESETS, CONFIG_VERSION, DEFAULT_BUCKET, DEFAULT_RATE, DEFAULT_SITE, PLUGIN_ROOT, RATE_PRESETS,
   STATUSLINE_STYLES, VERSION, causeOf, charityById, loadCharities, loadConfig, loadLedger, mixWith,
   mixWithout, parseMix, pickCharity, saveConfig, saveLedger, scan, settleBucketCharity, snapshot, summaryOf,
-  today, unitsFor, writeSummary,
+  unitsFor, writeSummary,
 } from './lib/core.mjs';
 import { card } from './lib/card.mjs';
 import {
@@ -716,13 +716,10 @@ function cmdHook(args) {
       emit(`attention: did your ${money(s.pendingDonation.amount)} reach ${to}? Confirm with /attention:done, or /attention:donate cancel.`);
       return;
     }
-    const remind = updateLedger((l) => {
-      if (!s.due || l.lastReminderDay === today()) return false;
-      l.lastReminderDay = today();
-      l.notified = true;
-      return true;
-    });
-    if (remind) emit(`attention: your ${money(s.bucket)} for ${s.charity.name} is still waiting. No rush: /attention:donate`);
+    // Every new session reminds while a bucket is full and not yet donated.
+    if (!s.due) return;
+    updateLedger((l) => { l.notified = true; }); // no second notice after this session's first reply
+    emit(`attention: your ${money(s.bucket)} for ${s.charity.name} is still waiting. No rush: /attention:donate`);
     return;
   }
 
@@ -734,8 +731,7 @@ function cmdHook(args) {
     const s = snapshot();
     const notify = updateLedger((l) => {
       if (!s.due || l.notified || l.pendingDonation) return false;
-      // Only this notice: it doesn't count as the day's reminder, so the next
-      // new session still says the bucket is waiting (once that day).
+      // Once per bucket here; every new session reminds again (session-start).
       l.notified = true;
       return true;
     });
