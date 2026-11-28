@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
@@ -8,6 +8,9 @@ import { charityCatalogPath, charityCatalogSource, validateCharityCatalog } from
 const here = dirname(fileURLToPath(import.meta.url));
 const catalogFile = resolve(here, charityCatalogSource);
 const readCatalog = async () => validateCharityCatalog(JSON.parse(await readFile(catalogFile, 'utf8')));
+const pluginManifest = resolve(here, '../plugins/attention/.claude-plugin/plugin.json');
+const thumbnailSource = resolve(here, '../docs/devpost-thumbnail.png');
+const shareImagePath = 'share-preview.png';
 
 // The charity catalog is the plugin's file: serve it in dev, copy it into builds.
 const charityCatalog = {
@@ -32,13 +35,36 @@ const staticPages = {
   apply: 'build',
   async writeBundle({ dir }) {
     const shell = join(dir, 'index.html');
-    const { charities } = await readCatalog();
+    const [html, { charities }, manifest, thumbnail] = await Promise.all([
+      readFile(shell, 'utf8'),
+      readCatalog(),
+      readFile(pluginManifest, 'utf8'),
+      readFile(thumbnailSource),
+    ]);
     const routes = ['docs', 'install', 'donate', ...charities.map(({ id }) => `donate/${id}`)];
-    await Promise.all(routes.map(async (route) => {
-      const page = join(dir, route);
-      await mkdir(page, { recursive: true });
-      await copyFile(shell, join(page, 'index.html'));
-    }));
+    // Only the homepage gets the share card. Crawlers can read it without running Svelte.
+    const homepage = new URL(JSON.parse(manifest).homepage);
+    const image = new URL(shareImagePath, homepage);
+    // The PNG's IHDR stores its width and height at offsets 16 and 20.
+    const shareTags = `    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Attention is all They need." />
+    <meta property="og:description" content="Give back as you build. Turn your Claude Code usage into reminders to donate." />
+    <meta property="og:url" content="${homepage.href}" />
+    <meta property="og:image" content="${image.href}" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="${thumbnail.readUInt32BE(16)}" />
+    <meta property="og:image:height" content="${thumbnail.readUInt32BE(20)}" />
+    <meta property="og:image:alt" content="Attention is all They need. Give back as you build. The title sits above a pixel-art lake and cabin." />
+`;
+    await Promise.all([
+      writeFile(shell, html.replace('  </head>', `${shareTags}  </head>`)),
+      writeFile(join(dir, shareImagePath), thumbnail),
+      ...routes.map(async (route) => {
+        const page = join(dir, route);
+        await mkdir(page, { recursive: true });
+        await writeFile(join(page, 'index.html'), html);
+      }),
+    ]);
   },
 };
 

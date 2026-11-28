@@ -24,6 +24,10 @@ The command builds for `/~wilk/hack26/` and syncs only the build output to `wilk
 
 The public site is `https://home.cit.tum.de/~wilk/hack26/`. The build includes directory indexes for the docs, install page, and each donation route, so direct URLs such as `/~wilk/hack26/docs/`, `/~wilk/hack26/install/`, and `/~wilk/hack26/donate/nabu/?amount=12.50` work on a static host without server rewrites.
 
+## Homepage link preview
+
+The production build adds Open Graph metadata to the homepage only. It publishes [the project thumbnail](../docs/devpost-thumbnail.png) as `share-preview.png` and uses the public `homepage` from [the plugin manifest](../plugins/attention/.claude-plugin/plugin.json) for absolute preview URLs. If the public site moves, update that URL and the deployment settings together.
+
 ## Claude Code installation
 
 **Install** (`/install/`) offers a copyable setup prompt and exact terminal commands for `attention@attention-is-all-they-need`. Both use the marketplace on the default branch of `kliwniloc/hack26`. **Docs** (`/docs/`) covers `/attention:setup`, token counting, donations, all plugin commands, and removal.
