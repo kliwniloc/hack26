@@ -5,6 +5,7 @@
 // Render the PNGs first: sh pitch/scripts/render.sh
 
 ObjC.import('Foundation');
+ObjC.import('AppKit');
 
 const slides = [
   {
@@ -82,7 +83,11 @@ function run() {
   }
   if (fm.fileExistsAtPath(target)) throw new Error(`${target} exists. Move it away first; this script never overwrites it.`);
 
-  const keynote = Application('Keynote');
+  // Keynote from Creator Studio is "Keynote Creator Studio.app" (com.apple.Keynote); the App Store app is com.apple.iWork.Keynote.
+  const ws = $.NSWorkspace.sharedWorkspace;
+  const bundleId = ['com.apple.Keynote', 'com.apple.iWork.Keynote'].find(id => !ws.URLForApplicationWithBundleIdentifier(id).isNil());
+  if (!bundleId) throw new Error('Keynote is not installed.');
+  const keynote = Application(bundleId);
   keynote.activate();
 
   const themeNames = keynote.themes.name();
@@ -90,12 +95,16 @@ function run() {
   const doc = keynote.Document({ documentTheme: keynote.themes.byName(themeName), width: 1920, height: 1080 });
   keynote.documents.push(doc);
 
-  const masterNames = doc.masterSlides.name();
-  const blank = doc.masterSlides.byName(masterNames.includes('Blank') ? 'Blank' : masterNames[masterNames.length - 1]);
+  // Keynote 15 calls master slides "slide layouts" (base layout); older versions say master slides (base slide).
+  let layouts = doc.slideLayouts;
+  let baseKey = 'baseLayout';
+  try { layouts.name(); } catch (e) { layouts = doc.masterSlides; baseKey = 'baseSlide'; }
+  const layoutNames = layouts.name();
+  const blank = layouts.byName(layoutNames.includes('Blank') ? 'Blank' : layoutNames[layoutNames.length - 1]);
   const placeholder = doc.slides[0];
 
   for (const { file, notes, transition } of slides) {
-    const slide = keynote.Slide({ baseSlide: blank });
+    const slide = keynote.Slide({ [baseKey]: blank });
     doc.slides.push(slide);
     const added = doc.slides[doc.slides.length - 1];
 
