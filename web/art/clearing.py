@@ -143,15 +143,13 @@ right = [(432, 151), (398, 153), (369, 160), (350, 163), (330, 169), (313, 174),
 for shore in (left, right):
     poly([(x, y+4) for x, y in shore], '162c22')
     poly(shore, '203b28')
-    lip = [(x, y-2) for x, y in shore[:-2]]
-    poly(lip + [(x, y+1) for x, y in reversed(lip)], '375435')
 
 # Surface texture sampled only on the bank.
 for _ in range(4200):
     y, x = rng.randrange(155, H), rng.randrange(W)
     ix = (y*W+x)*3
     source = bytes(pixels[ix:ix+3])
-    if source not in (rgb('203b28'), rgb('375435')):
+    if source != rgb('203b28'):
         continue
     c = rng.choice(['294730', '335034', '45623a', '506a3f', '1a3426', '29452e'])
     rect(x, y, 1, 1, c)
@@ -167,7 +165,7 @@ for x, y, h, w in [(-6, 207, 158, 48), (19, 192, 115, 30), (45, 181, 91, 22),
 for _ in range(510):
     y, x = rng.randrange(172, H), rng.randrange(W)
     ix = (y*W+x)*3
-    if bytes(pixels[ix:ix+3]) not in [rgb(c) for c in ('203b28', '375435', '294730', '335034')]:
+    if bytes(pixels[ix:ix+3]) not in [rgb(c) for c in ('203b28', '294730', '335034')]:
         continue
     h = rng.randint(1, 4)
     c = rng.choice(['557749', '355638', '42643e', '182f23', '6e8950'])
@@ -253,7 +251,7 @@ mat = {
     '142f23': '427a60', '284832': '67996b',
     '0a1c15': '26594e', '152e20': '3f795f',
     # Shore, meadow, and grass.
-    '162c22': '4a7261', '203b28': '82a35e', '375435': 'b7ca87',
+    '162c22': '4a7261', '203b28': '82a35e',
     '294730': '739c58', '335034': '8eae6b', '45623a': 'a7be78',
     '506a3f': 'b1c884', '1a3426': '6f9152', '29452e': '7eaa63',
     '557749': 'beda94', '355638': '527f50', '42643e': '669951',
@@ -285,7 +283,7 @@ for i in range(0, len(pixels), 3):
     pixels[i:i+3] = daylight
 
 # A few tiny wildflowers among the sunlit grass on both sides of the stream.
-meadow = {rgb(c) for c in ('203b28', '375435', '294730', '335034')}
+meadow = {rgb(c) for c in ('203b28', '294730', '335034')}
 flowers = random.Random(27)
 for _ in range(230):
     x, y = flowers.randrange(24, W-24), flowers.randrange(182, 251)
