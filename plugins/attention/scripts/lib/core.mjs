@@ -41,8 +41,7 @@ const DEFAULT_LEDGER = {
   daily: {}, // local YYYY-MM-DD -> weighted tokens of the messages sent that day
   donations: [], // confirmed donations, one entry per transfer
   pendingDonation: null, // QR shown, not yet confirmed
-  notified: false, // bucket-full notice shown for the current bucket
-  lastReminderDay: null,
+  notified: false, // bucket-full notice shown for the current bucket (after a reply)
   onboardingShown: false,
 };
 
