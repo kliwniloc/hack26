@@ -1,56 +1,115 @@
 # attention – Attention Is All They Need
 
-A Claude Code plugin. It counts the tokens you use in Claude Code and turns them into small donations to the charities you pick. A pixel-art tree in your status line grows with your balance. When it bears fruit, one command opens a GiroCode (EPC QR code). You scan it with your banking app and confirm. The money goes straight from your bank account to the charity.
+A Claude Code plugin. It counts your Claude Code token usage on your computer and turns it into donations to the charities you pick. You pay each donation yourself with one EPC QR code (GiroCode) in your banking app. The money goes straight from your bank account to the charity.
 
-- **No server, no account.** Everything runs on your computer. Only token counts are read from the transcripts; prompt and answer text is never stored.
+- **No server, no account, no payment provider.** Everything runs on your computer.
+- **Private.** Only token counts are stored, never prompt or answer text.
 - **No fees.** A SEPA transfer costs nothing, and the plugin never touches the money.
-- **Tax receipt.** The donation comes from you. In Germany a bank statement is enough as proof for donations up to €300. `/attention:history export` writes a CSV.
+
+## Install
+
+```
+claude plugin marketplace add kliwniloc/hack26
+claude plugin install attention@attention-is-all-they-need
+```
+
+Then start a new session, so the hooks load, and run `/attention:setup`.
+
+You need Node.js 18 or later on your `PATH`. There are no npm packages: the QR encoder ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT) is vendored in `scripts/vendor/`.
+
+## How it works
+
+1. `/attention:setup`: pick favorite charities, their mix, a rate, a bucket size and when counting starts.
+2. Your balance grows after every Claude reply. When a bucket is full, the tree bears fruit and you get a reminder.
+3. `/attention:donate`: scan the GiroCode, check the transfer in your bank and approve it.
+4. `/attention:done`: record the transfer.
 
 ## Commands
 
-Every command shows the plugin version in its description and footer, so you can see which version is running.
-
 | Command | What it does |
 | --- | --- |
-| `/attention:setup` | Pick favorites, rate, threshold and mode. Also sets up the status line (keeps an existing one) |
-| `/attention:panel` | The Status pane beside the chat: tree, balance, last 14 days, Donate. Needs Claude Code 2.1.287+ (mods). With mods, `status`, `impact`, `history` and `config` open their own pane (a tab in the app); add `text` to print in the chat instead |
-| `/attention:status` | The card (balance and tree) plus a 14-day sparkline |
-| `/attention:impact` | Bars per organization (★ favorites) and per month |
-| `/attention:history` | All transfers; `export` writes `donations.csv` |
-| `/attention:donate` | Opens the QR page; `cancel` drops an open request |
-| `/attention:done` | Confirms the transfer; in rotate mode the next favorite is up |
-| `/attention:favorites` | All charities; `add <id>`, `remove <id>`, or your own with `--custom-name` and `--custom-iban` |
-| `/attention:config` | `rate`, `threshold`, `mode rotate|split`, `weights 2,1`, `round up|none`, `statusline tree|compact|minimal`, `exclude <project>` |
-| `/attention:pause` / `/attention:resume` | Stop and restart counting |
-| `/attention:statusline` | `install`, `uninstall`, or a style name |
+| `/attention:setup` | Pick favorites, mix, rate, bucket size and counting start. Also sets up the status line |
+| `/attention:status` | Opens the Status pane. `/attention:status text` prints in the chat |
+| `/attention:panel` | Opens the Status pane |
+| `/attention:impact` | How much each charity got, per charity and per month |
+| `/attention:history` | Every transfer, newest first. `history export` writes `donations.csv` |
+| `/attention:config` | All settings. `config <key> <value>` changes one: `mix`, `rate`, `bucket`, `statusline`, `exclude` |
+| `/attention:favorites` | Lists all charities. `add <id>` or `remove <id>` changes your favorites |
+| `/attention:donate` | Opens the donation page for the full bucket. `donate cancel` drops an open transfer |
+| `/attention:done` | Records the transfer you sent |
+| `/attention:pause` / `/attention:resume` | Stop counting, count again from now |
+| `/attention:statusline` | `install`, `uninstall`, or a style: `tree`, `compact`, `minimal` |
 | `/attention:demo` | Demo only: adds a simulated balance |
-| `/attention:help` / `/attention:version` | Overview, version and changelog |
-
-## Status line
-
-Three rows with a pixel tree that grows from a seed to a tree as your balance nears the threshold, and bears fruit when a donation is due. It turns grey while counting is paused. `compact` is one row with a tiny tree, `minimal` one row without it. It uses 24-bit colors and updates after every Claude reply. In the Desktop app, where Markdown uses a proportional font, `/attention:status` and `/attention:impact` print tables instead of the card and charts; set `ATTENTION_SURFACE=terminal` or `desktop` to override. The commands show the same card in monochrome: the tree always means progress toward the next donation. The status line is a terminal feature; in the Desktop Code tab the notices and commands work, the status line may not show.
-
-## How the amount is calculated
-
-Tokens are weighted like typical API list prices, so the amount stays roughly proportional to what the same usage would cost on the API: input ×1, output ×5, cache write ×1.25, cache read ×0.1. The weighted sum is the number of *token-units*. The rate is in EUR per 1 million token-units: `light` €0.02, `standard` €0.05 (default), `generous` €0.15, or any number. Example: 200M token-units = €10.00 at `standard`.
-
-Modes: `rotate` sends each donation to the next favorite. `split` shares every donation across all favorites, by weight, with one QR code per charity.
+| `/attention:help` / `/attention:version` | All commands; installed version and what changed |
 
 ## What is counted
 
-- The hooks `SessionStart`, `Stop` and `SubagentStop` read the new lines of the session transcripts in `~/.claude/projects/` (or `CLAUDE_CONFIG_DIR`).
-- Each API message is counted once, also when a resumed session copies it into a new file.
+- The hooks `SessionStart`, `Stop` and `SubagentStop` read new lines from the transcripts in `~/.claude/projects/**/*.jsonl` (or `CLAUDE_CONFIG_DIR`). That covers every session and every subagent.
+- Each API response is counted once, also when a resumed session copies it into a new file.
 - Only usage after the counting start is counted, and nothing while paused or in excluded projects.
-- Claude Code in the terminal and in the Code tab of Claude Desktop write these transcripts. Chat usage in the Claude apps is not counted.
+- Claude Code in the terminal and in the Desktop app's Code tab write these transcripts. Chat usage in the Claude apps is not counted.
+
+## Weighted tokens
+
+Tokens are weighted like typical API list prices, so your donation stays roughly in line with what the same usage would cost on the API:
+
+| Token type | Weight |
+| --- | --- |
+| Input | ×1 |
+| Cache write | ×1.25 |
+| Cache read | ×0.1 |
+| Output | ×5 |
+
+Claude Code sends the whole conversation on every turn, and most of it comes from the prompt cache. So cache reads are often more than 90% of your raw tokens, but at ×0.1 they count much less.
+
+Other tools show different "token" numbers because they count different things. Some add up all raw tokens (very large numbers). Some show only input plus output (small numbers). attention shows weighted tokens, which sit in between.
+
+## Rates
+
+The rate is in euros per 1 million weighted tokens. To change it, run `/attention:config rate <preset or amount>`.
+
+| Preset | Per 1M weighted tokens | At 200M weighted tokens a month |
+| --- | --- | --- |
+| `light` | €0.025 | ~€5 |
+| `standard` (default) | €0.05 | ~€10 |
+| `generous` | €0.10 | ~€20 |
+| `committed` | €0.25 | ~€50 |
+| custom | any amount | |
+
+## Buckets and mix
+
+- **Bucket:** your balance fills a bucket of a fixed size: €5, €10, €20, €50 or custom. The default is €10. To change it, run `/attention:config bucket <amount>`.
+- **One charity per bucket:** each bucket goes to one charity, which you see while it fills. After you donate it, the next bucket goes to the favorite with the largest euro gap to its target share of all donations so far.
+- **Mix:** a target percentage per favorite. The percentages add up to 100. Adding or removing a favorite rebalances the others proportionally.
+- **More than one bucket full:** you donate one bucket, and the rest carries over.
+
+## Donating
+
+- `/attention:donate` opens the website's donation page, `/donate/<id>/?amount=…`, with the reference the charity asks for. The panel and the terminal also show the QR code locally.
+- `/attention:done` records the transfer. The plugin can't see your bank, so this is your confirmation.
+- `/attention:donate cancel` drops the open transfer. Nothing is recorded, and your balance stays.
+- In Germany a bank statement is enough proof for donations up to €300. `/attention:history export` writes a CSV for your tax records.
+
+## Charities
+
+The charities come from the bundled catalog, [`data/charities.json`](data/charities.json) (22 charities). The website serves the same catalog. The list updates when you update or reinstall the plugin. Custom charities with your own IBAN are not supported.
+
+Each entry keeps the page its account was copied from and the date it was checked. Check them again before every release.
+
+## The panel
+
+The panel is a Claude Code mod. It needs Claude Code 2.1.287 or later, or the Desktop app 2.1.286 or later.
+
+- `/attention:panel` and `/attention:status` open the Status pane: tree, balance, a 14-day chart, and Donate. While a transfer is open, it shows Done and Cancel instead.
+- `/attention:impact`, `/attention:history` and `/attention:config` open their own panes. The app shows them as tabs.
+- With arguments (for example `/attention:impact text`), or without mod support, the commands print in the chat instead.
+
+## Status line
+
+A three-row card with a pixel tree that grows as your bucket fills and bears fruit when it is full. It turns grey while counting is paused. Styles: `tree` (default), `compact` (one row, tiny tree) and `minimal` (one row, no tree). It keeps your own status line and adds the tree below it. `/attention:statusline uninstall` brings yours back.
+
+The status line is a terminal feature. In the Desktop app, use the panel.
 
 ## Files
 
-State lives in `~/.config/attention/` (Windows: `%APPDATA%\attention`). Delete everything with `node "<plugin dir>/scripts/attention.mjs" reset --yes`.
-
-## Requirements
-
-Node.js 18 or later on your `PATH`. No npm packages: the QR encoder ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT) is vendored in `scripts/vendor/`.
-
-## Charity data
-
-`data/charities.json` holds the donation accounts with the page each one was copied from and the date it was checked. Check them again before every release.
+State lives in `~/.config/attention/` (Windows: `%APPDATA%\attention`). To delete everything, run `node "<plugin dir>/scripts/attention.mjs" reset --yes`. `/attention:version` shows the plugin folder.
