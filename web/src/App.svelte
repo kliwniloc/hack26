@@ -3,6 +3,7 @@
   import GivingConfigurator from './GivingConfigurator.svelte';
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import Wordmark from './Wordmark.svelte';
   import { loadCharityCatalog } from './charity-catalog.js';
   import { formatEuro } from './giving.js';
 
@@ -116,11 +117,7 @@
 
 {#snippet pixelIcon(name)}
   <svg viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor">
-    {#if name === 'tree'}
-      <path d="M7 1h2v2h2v2h2v2h-2v1h2v2h2v2H1v-2h2V8h2V7H3V5h2V3h2z" />
-      <path d="M7 3h1v2H7v2H5V5h2zM6 8h2v1H6v1H4V9h2z" fill="var(--tree-highlight)" />
-      <path d="M7 12h2v3H7z" fill="var(--tree-trunk)" />
-    {:else if name === 'terminal'}
+    {#if name === 'terminal'}
       <path d="M1 2h14v2h1v10H0V4h1zm1 3v7h12V5z" fill-rule="evenodd"/><path d="M4 6h2v1h1v1h1v1H7v1H6v1H4V9h2V8H4zm5 4h3v1H9z"/>
     {:else if name === 'percent'}
       <path d="M2 2h4v4H2zm1 1v2h2V3zm7 7h4v4h-4zm1 1v2h2v-2z" fill-rule="evenodd"/><path d="M12 2h2v2h-2v2h-2v2H8v2H6v2H4v2H2v-2h2v-2h2V8h2V6h2V4h2z"/>
@@ -157,7 +154,7 @@
 
 <header class="site-header" id="top">
   <div class="header-inner">
-    <a class="wordmark" href="#top" aria-label="Attention home">{@render pixelIcon('tree')}<span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark href="#top" />
     <div class="header-actions">
       <SiteNav />
       <ThemeToggle />
@@ -334,7 +331,7 @@
 
 <footer>
   <div class="container footer-inner">
-    <a class="wordmark" href="#top" aria-label="Attention home">{@render pixelIcon('tree')}<span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark href="#top" />
     <span>Made for people who build.</span>
     <a class="back-top" href="#top">Back to top {@render arrow('up')}</a>
   </div>

@@ -2,8 +2,8 @@
   import InstallWorkshop from './InstallWorkshop.svelte';
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import Wordmark from './Wordmark.svelte';
 
-  const siteBase = import.meta.env.BASE_URL;
   const prompt = `Help me install “Attention is all They need”, a donation reminder for Claude Code.
 
 Use only the project's GitHub repository, https://github.com/kliwniloc/hack26. Check whether it publishes a Claude Code marketplace (.claude-plugin/marketplace.json) that lists the Attention plugin. If you can't verify that entry and its package in the repo, stop and tell me the plugin isn't available to install. Don't create a replacement or install a similarly named plugin.
@@ -44,7 +44,7 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="wordmark" href={siteBase} aria-label="Attention home"><img src={`${siteBase}tree.svg`} width="21" height="21" alt="" /><span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark />
     <div class="header-actions">
       <SiteNav current="install" />
       <ThemeToggle />

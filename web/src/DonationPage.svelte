@@ -2,6 +2,7 @@
   import { create as createQr } from 'qrcode';
   import DonationGrove from './DonationGrove.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import Wordmark from './Wordmark.svelte';
   import { decimalAmount, donationPath, epcPayload, parseDonationAmount } from './donation.js';
   import { formatEuro } from './giving.js';
 
@@ -47,7 +48,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="wordmark" href={siteBase} aria-label="Attention home"><img src={`${siteBase}tree.svg`} width="21" height="21" alt="" /><span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark />
     <ThemeToggle />
   </div>
 </header>

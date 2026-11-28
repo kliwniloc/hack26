@@ -215,7 +215,7 @@ footer .wordmark { color: var(--ink); }
   :root { --frame: calc(100% - 36px); }
   .site-header { height: 60px; }
   .wordmark { font-size: 22px; }
-  .wordmark :is(svg, img) { width: 18px; height: 18px; }
+  .wordmark svg { width: 18px; height: 18px; }
   .header-inner { gap: 10px; }
   .header-actions { gap: 8px; }
   .hero { min-height: max(570px, calc(100vh - 60px)); min-height: max(570px, calc(100svh - 60px)); }

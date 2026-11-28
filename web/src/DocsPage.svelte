@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import Wordmark from './Wordmark.svelte';
 
   const siteBase = import.meta.env.BASE_URL;
   const sections = [
@@ -31,7 +32,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="wordmark" href={siteBase} aria-label="Attention home"><img src={`${siteBase}tree.svg`} width="21" height="21" alt="" /><span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark />
     <div class="header-actions">
       <SiteNav current="docs" />
       <ThemeToggle />
