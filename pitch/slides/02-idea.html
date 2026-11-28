@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>02 Idea</title>
 <link rel="stylesheet" href="deck.css">
+<script src="deck.js" defer></script>
 <style>
   body { color: #142c1d; }
   .art { object-position: 50% 70%; }
@@ -15,18 +16,19 @@
   .struck { position: relative; color: #24423180; }
   .struck::after { content: ''; position: absolute; left: -4%; right: -4%; top: 52%; height: 14px; background: #c0392b; transform: rotate(-4deg); }
   .lede { margin-top: 44px; color: #244231; text-shadow: 0 2px 12px #fff8de; }
-  .tree { position: absolute; left: 330px; bottom: 120px; width: 150px; height: 150px; image-rendering: pixelated; filter: drop-shadow(6px 6px 0 #1c352560); }
+  /* Layers for Keynote: "You" at full color and without the line; Keynote draws and dims it. */
+  .layers .struck { color: #142c1d; }
+  .layers .struck::after { display: none; }
 </style>
 </head>
 <body>
 <div class="stage">
   <img class="art" src="../assets/art/clearing-day.png" alt="">
   <div class="overlay"></div>
-  <img class="tree" src="../assets/art/tree.svg" alt="">
   <div class="content">
     <p class="eyebrow"><span>02</span> The idea</p>
-    <h1>Attention is all<br><span class="struck">You</span> <em>They</em> need.</h1>
-    <p class="lede">A few cents per million tokens. Given with one QR scan.</p>
+    <h1><span data-layer="l1">Attention is all</span><br><span class="struck" data-layer="you">You</span> <em data-layer="they">They</em> <span data-layer="need">need.</span></h1>
+    <p class="lede" data-layer="lede">A few cents per million tokens. Given with one QR scan.</p>
   </div>
 </div>
 </body>

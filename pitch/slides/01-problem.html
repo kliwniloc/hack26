@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>01 Problem</title>
 <link rel="stylesheet" href="deck.css">
+<script src="deck.js" defer></script>
 <style>
   body { background: #0b1d16; color: #f4f2e7; }
   .overlay { background: radial-gradient(ellipse 60% 55% at 50% 44%, #081b17d0, #081b1760 62%, transparent), linear-gradient(0deg, #091b17f0, transparent 30%, transparent 85%, #091b1770); }
@@ -19,8 +20,8 @@
   <div class="overlay"></div>
   <div class="content">
     <p class="eyebrow"><span>01</span> The problem</p>
-    <h1>1.6 billion tokens.<br><em>€0 given back.</em></h1>
-    <p class="mono">One laptop · one month of AI coding</p>
+    <h1><span data-layer="line1">1.6 billion tokens.</span><br><em data-layer="line2">€0 given back.</em></h1>
+    <p class="mono" data-layer="sub">One laptop · one month of AI coding</p>
   </div>
 </div>
 </body>

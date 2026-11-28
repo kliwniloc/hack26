@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>03 Impact</title>
 <link rel="stylesheet" href="deck.css">
+<script src="deck.js" defer></script>
 <style>
   .band { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; width: 100%; object-fit: cover; object-position: 50% 100%; image-rendering: pixelated; -webkit-mask-image: linear-gradient(transparent, #000 45%); }
   .content { align-items: flex-start; justify-content: flex-start; text-align: left; padding: 200px 0 0 120px; }
@@ -25,11 +26,13 @@
   <div class="wordmark"><img src="../assets/art/tree.svg" alt=""><span>attention<span class="dot">.</span></span></div>
   <div class="content">
     <p class="eyebrow"><span>03</span> The impact</p>
-    <h1>€1.2 million<br><em>a year.</em></h1>
-    <p class="lede">When 10,000 developers give €0.05 per million tokens.</p>
-    <p class="mono chips">100% to the charity · no server · no account</p>
+    <h1>€95,640<br><em>a year.</em></h1>
+    <div data-layer="details">
+      <p class="lede">If all 797 hackaTUM hackers give €0.05 per million tokens.</p>
+      <p class="mono chips">100% to the charity · no server · no account</p>
+    </div>
   </div>
-  <div class="qr card">
+  <div class="qr card" data-layer="qr">
     <img src="../assets/art/site-qr.svg" alt="">
     <p>Plant your tree.</p>
     <small>home.cit.tum.de/~wilk/hack26</small>
