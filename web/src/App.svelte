@@ -3,6 +3,7 @@
   import GivingConfigurator from './GivingConfigurator.svelte';
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import Wordmark from './Wordmark.svelte';
   import { loadCharityCatalog } from './charity-catalog.js';
   import { formatEuro } from './giving.js';
 
@@ -20,9 +21,24 @@
     [63, 73, 2, 6, 1], [68, 83, 1, 7, 5], [71, 68, 2, 8, 3], [74, 58, 2, 6, 1],
     [80, 73, 3, 8, 3], [84, 62, 2, 7, 1], [90, 72, 2, 9, 6], [93, 52, 1, 8, 4],
   ];
+  // Draw each sprite on the clearing's pixel grid, with stair steps instead of diagonal edges.
+  const cloudSprites = {
+    broad: [
+      'M0 13H4V10H10V6H16V4H22V6H25V3H29V0H37V2H42V5H46V8H51V11H55V13H59V17H52V19H8V18H0Z',
+      'M3 13H7V10H10V6H16V4H22V6H25V3H29V0H37V2H42V5H46V8H51V11H55V14H49V15H34V16H19V15H10V16H3Z',
+    ],
+    medium: [
+      'M0 9H4V7H9V4H14V2H19V0H27V2H31V5H36V8H40V10H43V13H36V15H7V14H0Z',
+      'M3 9H7V7H9V4H14V2H19V0H27V2H31V5H36V8H40V11H33V12H21V13H9V12H3Z',
+    ],
+    small: [
+      'M0 8H4V6H8V3H13V1H18V0H23V2H26V5H30V7H33V10H28V12H6V11H0Z',
+      'M3 8H6V6H8V3H13V1H18V0H23V2H26V5H30V8H25V9H17V10H6V9H3Z',
+    ],
+  };
   const clouds = [
-    [49, 46, 59, 126, 56, 11], [146, 28, 42, 107, 45, 9], [274, 31, 33, 147, 67, 8],
-    [352, 51, 58, 134, 72, 11], [86, 83, 31, 110, 44, 8], [369, 93, 32, 121, 50, 9],
+    [49, 46, 'broad', 126, 56, 11], [146, 28, 'medium', 107, 45, 9], [274, 31, 'small', 147, 67, 8],
+    [352, 51, 'broad', 134, 72, 11], [86, 83, 'small', 110, 44, 8], [369, 93, 'small', 121, 50, 9],
   ];
   const birds = [[0, 0, 0], [-15, 5, .16], [14, -5, .31]];
   const ripples = [
@@ -116,11 +132,7 @@
 
 {#snippet pixelIcon(name)}
   <svg viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor">
-    {#if name === 'tree'}
-      <path d="M7 1h2v2h2v2h2v2h-2v1h2v2h2v2H1v-2h2V8h2V7H3V5h2V3h2z" />
-      <path d="M7 3h1v2H7v2H5V5h2zM6 8h2v1H6v1H4V9h2z" fill="var(--tree-highlight)" />
-      <path d="M7 12h2v3H7z" fill="var(--tree-trunk)" />
-    {:else if name === 'terminal'}
+    {#if name === 'terminal'}
       <path d="M1 2h14v2h1v10H0V4h1zm1 3v7h12V5z" fill-rule="evenodd"/><path d="M4 6h2v1h1v1h1v1H7v1H6v1H4V9h2V8H4zm5 4h3v1H9z"/>
     {:else if name === 'percent'}
       <path d="M2 2h4v4H2zm1 1v2h2V3zm7 7h4v4h-4zm1 1v2h2v-2z" fill-rule="evenodd"/><path d="M12 2h2v2h-2v2h-2v2H8v2H6v2H4v2H2v-2h2v-2h2V8h2V6h2V4h2z"/>
@@ -157,7 +169,7 @@
 
 <header class="site-header" id="top">
   <div class="header-inner">
-    <a class="wordmark" href="#top" aria-label="Attention home">{@render pixelIcon('tree')}<span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark href="#top" />
     <div class="header-actions">
       <SiteNav />
       <ThemeToggle />
@@ -177,14 +189,11 @@
           </defs>
           <g class="day-sky-effects" mask="url(#day-sky-mask)">
             <g class="scene-clouds">
-              {#each clouds as [x, y, width, duration, delay, range]}
+              {#each clouds as [x, y, sprite, duration, delay, range]}
                 <g transform="translate({x} {y})">
                   <g class="scene-cloud" style:--cloud-duration="{duration}s" style:--cloud-delay="-{delay}s" style:--cloud-range="{range}px">
-                    <g transform="scale({width / 33} {width / 40})">
-                      <path fill="#d8e7dc" d="M0 10 3 7H7V4h4V2h6V0h5v2h3v3h4v2h4v3h-4v2H6v-1H0z" />
-                      <path fill="#f9f6e3" d="M2 9 4 7H7V4h4V2h6V0h5v2h3v3h4v3h-6v1h-8v1H4z" />
-                    </g>
-                    <rect x="5" y={Math.round(width * .4)} width={Math.floor(width / 3)} height="1" fill="#e3ebdf" />
+                    <path fill="#d8e7dc" d={cloudSprites[sprite][0]} />
+                    <path fill="#f9f6e3" d={cloudSprites[sprite][1]} />
                   </g>
                 </g>
               {/each}
@@ -209,7 +218,7 @@
           </g>
           <g class="chimney-smoke">
             {#each [0, 3, 6] as delay}
-              <path d="M346 170h3v2h-3zM347 169h1v1h-1z" style:--delay="-{delay}s" />
+              <path d="M346 167h3v2h-3zM347 166h1v1h-1z" style:--delay="-{delay}s" />
             {/each}
           </g>
         </svg>
@@ -334,7 +343,7 @@
 
 <footer>
   <div class="container footer-inner">
-    <a class="wordmark" href="#top" aria-label="Attention home">{@render pixelIcon('tree')}<span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark href="#top" />
     <span>Made for people who build.</span>
     <a class="back-top" href="#top">Back to top {@render arrow('up')}</a>
   </div>

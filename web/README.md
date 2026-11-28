@@ -24,9 +24,11 @@ The command builds for `/~wilk/hack26/` and syncs only the build output to `wilk
 
 The public site is `https://home.cit.tum.de/~wilk/hack26/`. The build includes directory indexes for the docs, install page, and each donation route, so direct URLs such as `/~wilk/hack26/docs/`, `/~wilk/hack26/install/`, and `/~wilk/hack26/donate/nabu/?amount=12.50` work on a static host without server rewrites.
 
-## Claude Code install preview
+## Claude Code installation
 
-**Docs** opens `/docs/`, a guide written directly in `src/DocsPage.svelte`. The landing page’s **Install** links open `/install/`, where visitors can copy the setup prompt into Claude Code. The plugin is not included in this repository yet. The prompt checks the project repository for a published Claude Code marketplace and plugin before asking for approval. Once the package is published, update the page’s preview notice and confirm the prompt against the published entry.
+**Install** (`/install/`) offers a copyable setup prompt and exact terminal commands for `attention@attention-is-all-they-need`. Both use the marketplace on the default branch of `kliwniloc/hack26` and require access to the private repository. **Docs** (`/docs/`) covers `/attention:setup`, token counting, donations, all plugin commands, and removal.
+
+If the marketplace source changes, update the prompt and terminal instructions in `src/InstallPage.svelte` together.
 
 ## Charity catalog API
 
@@ -48,11 +50,11 @@ The response has three top-level fields:
 | `causes` | Object mapping cause IDs (e.g. `nature`) to display labels. |
 | `charities` | Array of records with `id`, `name`, `cause`, `description`, `about`, `website`, and `donation`. |
 
-Each `donation` contains `recipient`, `iban` (a German IBAN without spaces), `bic`, `bank`, `reference` (unstructured transfer reference), and `source` (the charity’s official bank-details page). Fetch the latest catalog before using transfer details; don’t hardcode accounts in the plugin. Handle a missing ID or failed response without suggesting a transfer. To send users to review a transfer instead of showing the account in the terminal, open `donate/<id>/` relative to the site root (see below).
+Each `donation` contains `recipient`, `iban` (a German IBAN without spaces), `bic`, `bank`, `reference` (unstructured transfer reference), and `source` (the charity’s official bank-details page). API consumers should fetch the latest catalog before using transfer details. Handle a missing ID or failed response without suggesting a transfer. Attention v0.3.0 ships its own bundled catalog and doesn’t fetch this endpoint. To send users to review a transfer instead of showing the account in the terminal, open `donate/<id>/` relative to the site root (see below).
 
 ### Updating the catalog
 
-Edit [`public/data/charities.json`](public/data/charities.json), the single source of truth for the website and the plugin. Verify the official website and the recipient, IBAN, BIC, and reference against the charity’s official general donation account, not a campaign account. An IBAN checksum confirms format only, not ownership. Recheck published details periodically; the catalog is maintained by hand, not by scraping.
+Edit [`public/data/charities.json`](public/data/charities.json), the single source of truth for the website’s giving mix and donation pages. Verify the official website and the recipient, IBAN, BIC, and reference against the charity’s official general donation account, not a campaign account. An IBAN checksum confirms format only, not ownership. Recheck published details periodically; the catalog is maintained by hand, not by scraping.
 
 Keep existing IDs stable so saved giving mixes and links keep working. Run `npm test` and `npm run deploy` from `web/` to publish an update to TUM. The build validates the catalog, copies it unchanged to `dist/data/charities.json`, and generates a static donation page for each ID. Deploy the full build so that newly added charity pages are published alongside the data.
 

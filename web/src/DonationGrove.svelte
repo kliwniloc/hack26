@@ -5,6 +5,7 @@
   const flowers = [[112, 100], [128, 92], [142, 101], [154, 97], [170, 105], [189, 92],
     [198, 99], [202, 103], [243, 101], [251, 106], [263, 97], [282, 91], [295, 101]];
   const leaves = [[203, 49, 13, 5], [220, 55, 16, 11], [252, 48, 12, 8], [266, 45, 15, 2], [271, 55, 17, 10]];
+  const apples = [[199, 39], [217, 27], [223, 51], [247, 32], [261, 49]];
 </script>
 
 <div class="grove" aria-hidden="true">
@@ -38,7 +39,7 @@
     <path fill="var(--trail)" d="M230 88h10v2h-5v2h-8v2h-13v2h-4v2h6v2h10v2h7v3h-8v3h-12v3h-11v3h-50v-4h15v-3h18v-3h15v-2h-4v-2h-5v-4h7v-2h11v-2h12v-2h9z" />
     <path fill="var(--grass-shadow)" d="M212 88h12v-2h24v1h9v2h8v3h-10v2h-31v-1h-16v-2h4z" />
 
-    <!-- The big oak is drawn in a few stepped planes: bark, canopy, light, texture. -->
+    <!-- The apple tree is drawn in stepped planes: bark, canopy, light, texture. -->
     <path fill="var(--bark-dark)" d="M230 54h11v10h-1v13h-1v8h3v3h6v2h-16v1h-12v-2h5v-3h2V72h-4v-5h-4v-5h-3v-6h4v3h4v4h6zM239 67h4v-5h4v-4h6v5h-4v5h-5v5h-5z" />
     <path fill="var(--bark-light)" d="M231 62h4v10h-1v12h-2v4h-5v-2h2v-6h1V69h-2v-2h3zM237 77h1v8h2v2h-3z" />
     <path fill="var(--oak-dark)" d="M182 43v-6h4v-8h6v-5h6v-5h12v-4h9v-4h21v3h9v4h8v5h6v5h6v5h6v9h3v8h-4v7h-5v5h-9v4h-12v2h-14v-3h-7v3h-13v-4h-11v-3h-9v-5h-7v-5h-5v-8z" />
@@ -46,6 +47,10 @@
     <path fill="var(--oak-light)" d="M193 34h5v-7h6v-4h11v-4h8v-4h16v2h8v4h7v4h5v4h-7v4h-7v-3h-11v3h-7v4h-9v-2h-4v4h-10v4h-7v-4h-4zM239 42h6v-4h9v-3h9v3h4v7h-6v3h-9v-3h-13z" />
     <path fill="var(--oak-glints)" d="M210 24h6v-2h7v2h-4v2h-9zM228 17h10v2h-10zM245 23h5v2h-5zM199 33h5v2h-5zM213 30h8v2h-8zM254 40h7v2h-7zM232 26h5v2h-5z" />
     <path fill="var(--oak-dark)" d="M197 48h9v2h5v3h-5v-2h-9zM220 42h6v2h-6zM230 49h7v2h-7zM259 52h5v2h-5zM240 35h7v2h-7z" />
+
+    {#each apples as [x, y]}
+      <rect {x} {y} width="3" height="3" fill="var(--apple)" />
+    {/each}
 
     {#each flowers as [x, y], i}
       <g transform="translate({x} {y})">
@@ -78,6 +83,7 @@
     --oak-mid: #648e5e;
     --oak-light: #90af60;
     --oak-glints: #b3c875;
+    --apple: #c55442;
     --flower: #f9e9aa;
     --blossom: #d9aa82;
     --cloud: #fcf3d9;
@@ -106,6 +112,7 @@
     --oak-mid: #315747;
     --oak-light: #4d7556;
     --oak-glints: #608661;
+    --apple: #a95747;
     --flower: #c8bf80;
     --blossom: #978d77;
     --cloud: #8fa59a;

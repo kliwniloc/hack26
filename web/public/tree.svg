@@ -1,6 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <path fill="#173425" d="M2 0h12v1h1v1h1v12h-1v1h-1v1H2v-1H1v-1H0V2h1V1h1z"/>
-  <path fill="#b8e69c" d="M7 1h2v2h2v2h2v2h-2v1h2v2h2v2H1v-2h2V8h2V7H3V5h2V3h2z"/>
-  <path fill="#e3f6c9" d="M7 3h1v2H7v2H5V5h2zM6 8h2v1H6v1H4V9h2z"/>
-  <path fill="#d4b482" d="M7 12h2v3H7z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -1 8 8" shape-rendering="crispEdges">
+  <!-- The Attention plugin's fruiting tree sprite. -->
+  <path fill="#66bb6a" d="M2 0h1v1H2zM4 0h1v1H4zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM1 3h2v1H1zM4 3h1v1H4z"/>
+  <path fill="#2e7d32" d="M2 1h1v1H2zM4 1h1v1H4zM5 2h1v1H5zM3 3h1v1H3z"/>
+  <path fill="#ef5350" d="M3 0h1v1H3zM5 1h1v1H5zM1 2h1v1H1zM5 3h1v1H5z"/>
+  <path fill="#8d6246" d="M3 4h1v1H3z"/>
+  <path fill="#6d4c41" d="M2 5h3v1H2z"/>
 </svg>
