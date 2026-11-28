@@ -218,7 +218,7 @@
           </g>
           <g class="chimney-smoke">
             {#each [0, 3, 6] as delay}
-              <path d="M346 170h3v2h-3zM347 169h1v1h-1z" style:--delay="-{delay}s" />
+              <path d="M346 167h3v2h-3zM347 166h1v1h-1z" style:--delay="-{delay}s" />
             {/each}
           </g>
         </svg>
