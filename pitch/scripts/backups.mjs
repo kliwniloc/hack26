@@ -3,9 +3,9 @@
 import { writeFileSync } from 'node:fs';
 
 const slides = [
-  { step: 'Setup', shot: '../assets/shots/web-configurator.png', title: 'Pick who you <em>support.</em>' },
+  { step: 'Setup', shot: '../../docs/giving-mix.png', title: 'Pick who you <em>support.</em>' },
   { step: 'Status line', shot: '../../docs/statusline.png', title: 'Your tree grows <em>as you code.</em>' },
-  { step: 'Reminder', shot: '../assets/shots/web-estimator.png', title: 'A full bucket. <em>A gentle nudge.</em>' },
+  { step: 'Reminder', shot: '../../docs/reminder-preview.png', title: 'A full bucket. <em>A gentle nudge.</em>' },
   { step: 'Donate', shot: '../../docs/donation-page.png', title: 'One scan in your <em>banking app.</em>' },
   { step: 'Done', shot: '../../docs/commands.png', title: 'Every euro <em>accounted for.</em>' },
 ];

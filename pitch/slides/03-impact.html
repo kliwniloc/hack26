@@ -6,7 +6,8 @@
 <link rel="stylesheet" href="deck.css">
 <script src="deck.js" defer></script>
 <style>
-  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; width: 100%; object-fit: cover; object-position: 50% 100%; image-rendering: pixelated; -webkit-mask-image: linear-gradient(transparent, #000 45%); }
+  .art { object-position: 50% 70%; }
+  .overlay { background: linear-gradient(90deg, #f6f4e8 0, #f6f4e8f2 34%, #f6f4e8b0 58%, #f6f4e800 80%), linear-gradient(0deg, #f6f4e8 0, #f6f4e800 18%); }
   .content { align-items: flex-start; justify-content: flex-start; text-align: left; padding: 200px 0 0 120px; }
   .eyebrow { color: var(--leaf); margin-bottom: 36px; }
   .eyebrow span { background: var(--surface-tint); border-color: var(--line); }
@@ -21,8 +22,9 @@
 </style>
 </head>
 <body>
-<div class="stage pattern">
-  <img class="band" src="../assets/art/clearing-day.png" alt="">
+<div class="stage">
+  <img class="art" src="../assets/art/clearing-day.png" alt="">
+  <div class="overlay"></div>
   <div class="wordmark"><img src="../assets/art/tree.svg" alt=""><span>attention<span class="dot">.</span></span></div>
   <div class="content">
     <p class="eyebrow"><span>03</span> The impact</p>
