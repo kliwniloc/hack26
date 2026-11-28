@@ -152,8 +152,8 @@
 {#snippet catalogStatus(failed)}
   <section class="section catalog-status" aria-labelledby="catalog-status-title">
     <div class="container section-heading">
-      <p class="eyebrow section-index"><span>03</span> GIVING CONFIGURATOR</p>
-      <h2 id="catalog-status-title">Build your giving <em>mix.</em></h2>
+      <p class="eyebrow section-index"><span>03</span> CHARITY CONFIGURATOR</p>
+      <h2 id="catalog-status-title">Choose who you <em>support.</em></h2>
       <p role="status">{failed ? 'The charity catalog is temporarily unavailable.' : 'Loading the charity catalog…'}</p>
       {#if failed}
         <button type="button" class="button button-bright" onclick={() => { catalogRequest = loadCharityCatalog(siteBase); }}>Try again</button>
@@ -274,9 +274,9 @@
   <section class="demo section" id="demo" aria-labelledby="demo-title">
     <div class="container demo-layout">
       <div class="demo-copy">
-        <p class="eyebrow section-index"><span>02</span> INTERACTIVE DEMO</p>
+        <p class="eyebrow section-index"><span>02</span> GIVING ESTIMATOR</p>
         <h2 id="demo-title">Try a little <em>generosity.</em></h2>
-        <p>Estimate how much you code and pick a rate and a bucket size. The preview shows the reminder exactly as the plugin draws it.</p>
+        <p>Estimate how much you code and pick a rate and a bucket size.</p>
         <fieldset>
           <legend>How much do you code?</legend>
           <div class="option-row">
@@ -321,7 +321,7 @@
             <strong>{daysPerBucket() ? `A €${estimate.bucket} bucket every ${daysPerBucket()} day${daysPerBucket() === 1 ? '' : 's'}` : 'Enter your usage'}</strong>
           </div>
         </div>
-        <p class="demo-note">Weighted tokens: input ×1, output ×5, cache writes ×1.25, cache reads ×0.1. Example only; nothing is tracked or charged.</p>
+        <p class="demo-note">Weighted tokens: input ×1, output ×5, cache writes ×1.25, cache reads ×0.1.</p>
       </div>
     </div>
   </section>

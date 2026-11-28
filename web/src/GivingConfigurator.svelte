@@ -64,8 +64,8 @@
 <section class="section configurator" aria-labelledby="configure-title">
   <div class="container">
     <div class="section-heading">
-      <p class="eyebrow section-index"><span>03</span> GIVING CONFIGURATOR</p>
-      <h2 id="configure-title">Build your giving <em>mix.</em></h2>
+      <p class="eyebrow section-index"><span>03</span> CHARITY CONFIGURATOR</p>
+      <h2 id="configure-title">Choose who you <em>support.</em></h2>
       <p>Learn what each charity does, choose the ones you’d like to support, and decide how to split your donations. The amounts come from your estimate above.</p>
     </div>
 

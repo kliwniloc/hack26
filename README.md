@@ -2,19 +2,19 @@
 
 **Give back as you build.** Attention is a Claude Code plugin that turns your coding activity into a gentle reminder to donate. Pick the charities and the amount that feel right for you. A little pixel tree grows as you code and bears fruit when it’s time to give. Nothing is charged automatically.
 
-[Try the browser demo](https://home.cit.tum.de/~wilk/hack26/#demo) · [Build your giving mix](https://home.cit.tum.de/~wilk/hack26/#configure) · [Install for Claude Code](#install-for-claude-code)
+[Try the giving estimator](https://home.cit.tum.de/~wilk/hack26/#demo) · [Choose who you support](https://home.cit.tum.de/~wilk/hack26/#configure) · [Install for Claude Code](#install-for-claude-code)
 
 [![The Attention homepage overlooking a pixel-art lake and cabin](docs/homepage.png)](https://home.cit.tum.de/~wilk/hack26/)
 
 ## Try it without installing
 
-**See when you’d get a reminder.** Use the [browser demo](https://home.cit.tum.de/~wilk/hack26/#demo) to estimate your monthly giving. Choose how much you code, a giving rate, and a donation size (your **bucket**). For example, 200 million weighted tokens at the standard rate adds up to about €10. That’s an estimate from usage, not a percentage of your Claude bill.
+**See when you’d get a reminder.** Use the [giving estimator](https://home.cit.tum.de/~wilk/hack26/#demo) to estimate your monthly giving. Choose how much you code, a giving rate, and a donation size (your **bucket**). For example, 200 million weighted tokens at the standard rate adds up to about €10. That’s an estimate from usage, not a percentage of your Claude bill.
 
-![Browser demo showing a €10 estimate and a Claude Code reminder preview with the fruiting tree](docs/reminder-preview.png)
+![Giving estimator showing a €10 estimate and a Claude Code reminder preview with the fruiting tree](docs/reminder-preview.png)
 
-**Pick who you’d like to support.** Browse 22 charities in the [giving configurator](https://home.cit.tum.de/~wilk/hack26/#configure), set your target percentages, and see the estimated amounts. Copy the setup command to use the same mix in Claude Code. You can also choose **Learn more → Donate once** to give directly, without installing anything.
+**Pick who you’d like to support.** Browse 22 charities in the [charity configurator](https://home.cit.tum.de/~wilk/hack26/#configure), set your target percentages, and see the estimated amounts. Copy the setup command to use the same mix in Claude Code. You can also choose **Learn more → Donate once** to give directly, without installing anything.
 
-![Giving configurator showing a 60/40 mix for Ärzte ohne Grenzen and Welthungerhilfe, with a copyable setup command](docs/giving-mix.png)
+![Charity configurator showing a 60/40 mix for Ärzte ohne Grenzen and Welthungerhilfe, with a copyable setup command](docs/giving-mix.png)
 
 ## Install for Claude Code
 
