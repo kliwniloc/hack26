@@ -385,7 +385,7 @@ function settingsView($, els, config, catalog, isTerminal) {
       { value: 'standard', label: 'Standard · €0.05 per 1M' },
       { value: 'generous', label: 'Generous · €0.10 per 1M' },
       { value: 'committed', label: 'Committed · €0.25 per 1M' },
-    ], rate, `Custom · ${money(config.rate)} per 1M`) },
+    ], rate, `Custom · €${String(config.rate)} per 1M`) },
     { key: 'bucket', label: 'Bucket', value: bucket, options: withCurrent(
       ['5', '10', '20', '50'].map((v) => ({ value: v, label: money(v) })), bucket, money(bucket)) },
   ];

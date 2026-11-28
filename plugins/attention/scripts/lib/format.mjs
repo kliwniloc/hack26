@@ -19,7 +19,10 @@ export function day(iso) {
 }
 export const pct = (f) => `${Math.round(f * 100)}%`;
 
-export const rateText = (rate, label) => `${money(rate)} per 1M token-units${label ? ` (${label})` : ''}`;
+// Rates can have a third decimal (light is €0.025), so they keep it.
+const eurRate = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 3 });
+export const rateMoney = (v) => eurRate.format(v);
+export const rateText = (rate, label) => `${rateMoney(rate)} per 1M weighted tokens${label ? ` (${label})` : ''}`;
 
 /** A Markdown table. `align` is a string like 'lrl' (left/right/center per column). */
 export function table(header, rows, align = '') {
