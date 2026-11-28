@@ -734,8 +734,9 @@ function cmdHook(args) {
     const s = snapshot();
     const notify = updateLedger((l) => {
       if (!s.due || l.notified || l.pendingDonation) return false;
+      // Only this notice: it doesn't count as the day's reminder, so the next
+      // new session still says the bucket is waiting (once that day).
       l.notified = true;
-      l.lastReminderDay = today();
       return true;
     });
     if (notify) {

@@ -115,6 +115,9 @@ fs.appendFileSync(s1, msg('msg_d', U(0, 2_000_000, 0, 0)) + '\n'); // 10M weight
 o = stop();
 assert.equal(JSON.parse(o).systemMessage, "attention: you've filled a €10.00 bucket for Ärzte ohne Grenzen. Donate it whenever you like: /attention:donate");
 assert.equal(stop(), '', 'notice only once');
+const sessionStart = () => run(['hook', 'session-start'], '{}');
+assert.equal(JSON.parse(sessionStart()).systemMessage, 'attention: your €10.00 for Ärzte ohne Grenzen is still waiting. No rush: /attention:donate', 'the next session still reminds after the notice');
+assert.equal(sessionStart(), '', 'a second session that day stays quiet');
 assert.match(statusline(), /ready for Ärzte ohne Grenzen/);
 o = run(['status']);
 assert.match(o, /you've filled a €10\.00 bucket for Ärzte ohne Grenzen/);
