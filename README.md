@@ -15,7 +15,7 @@ This repository holds both parts of the project:
 
 ## Install
 
-From GitHub (the repository is private, so you need access and GitHub set up on your computer):
+From GitHub:
 
 ```
 claude plugin marketplace add kliwniloc/hack26

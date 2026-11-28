@@ -74,7 +74,7 @@ Check with claude plugin list. ${setupStep} If you can't run the commands, show 
       <p class="eyebrow kicker">THE WORKSHOP <span aria-hidden="true">/</span> CLAUDE CODE</p>
       <h1 id="install-title">Install with <em>a prompt.</em></h1>
       <p class="lead">Add Attention to Claude Code. It counts tokens locally and grows a pixel tree as you work toward your next donation.</p>
-      <p class="notice"><strong>Before you start:</strong> You’ll need Claude Code, Node.js 18 or later on your PATH, and GitHub credentials with access to the <a class="docs-link" href={repositoryUrl}>private project repository</a>.</p>
+      <p class="notice"><strong>Before you start:</strong> You’ll need Claude Code and Node.js 18 or later on your PATH.</p>
     </section>
 
     <section class="setup" aria-labelledby="setup-title">
@@ -102,7 +102,7 @@ Check with claude plugin list. ${setupStep} If you can't run the commands, show 
       <h2 id="manual-title">Install from the terminal</h2>
       <p>Prefer to run the commands yourself? Review the package in <a class="docs-link" href={repositoryUrl}>the project repository</a>, then add the marketplace and install Attention for your user account:</p>
       <pre><code>{terminalCommands}</code></pre>
-      <p>Start a new Claude Code session so the hooks load, then run <code>/attention:setup</code>. If the marketplace can’t be added, check that Git can clone the repository with your GitHub credentials.</p>
+      <p>Start a new Claude Code session so the hooks load, then run <code>/attention:setup</code>. If the marketplace can’t be added, check that Git can clone the repository.</p>
       <a class="docs-link" href="https://code.claude.com/docs/en/plugins/install">Claude Code’s plugin guide <span aria-hidden="true">↗</span></a>
     </section>
   </div>
@@ -143,7 +143,7 @@ Check with claude plugin list. ${setupStep} If you can't run the commands, show 
   .manual { margin-top: clamp(34px, 6vw, 68px); padding: clamp(14px, 3vw, 24px); scroll-margin-top: 12px; border: 1px solid var(--line); background: var(--preview-surface); }
   .manual p { max-width: 66ch; margin-block: 12px; color: var(--muted); line-height: 1.55; }
   .manual pre { padding: 12px; background: var(--surface-tint); }
-  .notice a, .manual p a { font-size: inherit; }
+  .manual p a { font-size: inherit; }
   .install-content code { font-family: var(--mono); overflow-wrap: anywhere; }
   @media (max-width: 760px) {
     .intro { max-width: 490px; }

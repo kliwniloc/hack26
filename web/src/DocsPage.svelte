@@ -104,7 +104,7 @@
 
       <section id="getting-started" aria-labelledby="start-title">
         <h2 id="start-title">Getting started</h2>
-        <p>You’ll need Claude Code, Node.js 18 or later on your PATH, and GitHub credentials with access to the private project repository. Attention works in the terminal and the Code tab of Claude Desktop. There’s no server, no account, and no payment provider: the money goes straight from your bank to the charity.</p>
+        <p>You’ll need Claude Code and Node.js 18 or later on your PATH. Attention works in the terminal and the Code tab of Claude Desktop. There’s no server, no account, and no payment provider: the money goes straight from your bank to the charity.</p>
         <ol>
           <li>Install using the <a href={`${siteBase}install/`}>copyable prompt</a> or <a href={`${siteBase}install/#manual-install`}>terminal commands</a>.</li>
           <li>Start a new Claude Code session so the plugin’s hooks load.</li>
@@ -189,7 +189,7 @@
       <section id="troubleshooting" aria-labelledby="help-title">
         <h2 id="help-title">Troubleshooting</h2>
         <h3>Claude Code can’t find the plugin</h3>
-        <p>Check that Git can clone <code>kliwniloc/hack26</code> with your credentials. In <code>/plugin</code>, look for <code>attention@attention-is-all-they-need</code> in <strong>Installed</strong>, then start a new session. If the commands load but fail, run <code>node --version</code> in your shell and check that Node.js 18 or later is on your PATH.</p>
+        <p>Check that Git can clone <code>kliwniloc/hack26</code>. In <code>/plugin</code>, look for <code>attention@attention-is-all-they-need</code> in <strong>Installed</strong>, then start a new session. If the commands load but fail, run <code>node --version</code> in your shell and check that Node.js 18 or later is on your PATH.</p>
         <h3>Nothing is counted</h3>
         <p>Start a new session after installing so the hooks load. Check in <code>/attention:config</code> that counting isn’t paused and the project isn’t excluded.</p>
         <h3>The tree doesn’t show up</h3>
