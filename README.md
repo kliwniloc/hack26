@@ -1,89 +1,46 @@
-# Attention Is All They Need
+# Attention is all They need
 
-Proof of concept: a Claude Code plugin that counts your token usage on your own computer and turns it into donations. A pixel-art tree grows as your donation bucket fills. When it bears fruit, you pay with one QR scan (GiroCode) in your banking app. No server, no payment provider, no account.
+**Give back as you build.** Attention is a Claude Code plugin that turns your coding activity into a gentle reminder to donate. Pick the charities and the amount that feel right for you. A little pixel tree grows as you code and bears fruit when it’s time to give. Nothing is charged automatically.
 
-This repository holds both parts of the project:
+[Try the browser demo](https://home.cit.tum.de/~wilk/hack26/#demo) · [Build your giving mix](https://home.cit.tum.de/~wilk/hack26/#configure) · [Install for Claude Code](#install-for-claude-code)
 
-- [`web/`](web/): the website (Svelte landing page, install page, docs page, giving configurator and direct donation pages). See [web/README.md](web/README.md).
-- [`plugins/attention/`](plugins/attention/): the Claude Code plugin. The repository root is a Claude Code **plugin marketplace** with this one plugin. See [plugins/attention/README.md](plugins/attention/README.md) for the user guide: commands, weighted tokens, rates, buckets and mix.
+[![The Attention homepage overlooking a pixel-art lake and cabin](docs/homepage.png)](https://home.cit.tum.de/~wilk/hack26/)
 
-![Status line states](docs/statusline.png)
+## Try it without installing
 
-![Command output](docs/commands.png)
+**See when you’d get a reminder.** Use the [browser demo](https://home.cit.tum.de/~wilk/hack26/#demo) to estimate your monthly giving. Choose how much you code, a giving rate, and a donation size (your **bucket**). For example, 200 million weighted tokens at the standard rate adds up to about €10. That’s an estimate from usage, not a percentage of your Claude bill.
 
-![Donation page with GiroCode](docs/donation-page.png)
+![Browser demo showing a €10 estimate and a Claude Code reminder preview with the fruiting tree](docs/reminder-preview.png)
 
-## Install
+**Pick who you’d like to support.** Browse 22 charities in the [giving configurator](https://home.cit.tum.de/~wilk/hack26/#configure), set your target percentages, and see the estimated amounts. Copy the setup command to use the same mix in Claude Code. You can also choose **Learn more → Donate once** to give directly, without installing anything.
 
-From GitHub:
+![Giving configurator showing a 60/40 mix for Ärzte ohne Grenzen and Welthungerhilfe, with a copyable setup command](docs/giving-mix.png)
 
-```
+## Install for Claude Code
+
+You’ll need **Claude Code** and **Node.js 18 or later** on your `PATH`. Use the [copyable install prompt](https://home.cit.tum.de/~wilk/hack26/install/) or run these commands in your terminal:
+
+```sh
 claude plugin marketplace add kliwniloc/hack26
 claude plugin install attention@attention-is-all-they-need --scope user
 ```
 
-From a local clone (for testing):
+Start a new Claude Code session and run `/attention:setup` (or paste the setup command you copied from the configurator). Choose your charities, giving rate, bucket size, and whether to count from now or from the start of the month. Setup adds the tree to your terminal status line and keeps any existing status line.
 
-```
-claude plugin marketplace add ./hack26
-claude plugin install attention@attention-is-all-they-need --scope user
-```
+Attention counts usage on this computer. It also works in the **Code** tab of Claude Desktop, though the tree may not appear there. It doesn’t count regular Claude chats or sync across devices. The plugin keeps token counts and donation history locally and doesn’t store copies of your prompts or replies.
 
-Inside a Claude Code session, the same works with `/plugin marketplace add …` and `/plugin install attention@attention-is-all-they-need`. In Claude Desktop, use the Code tab. Start a new session after you install the plugin, so its hooks load.
+## When your tree bears fruit
 
-One step from a local clone (also cleans up old status line versions): `sh ./hack26/install.sh`.
+1. **Wait for a full bucket.** The tree and a reminder show you when your balance reaches the amount you chose. If a bucket is still full, you’ll see a reminder when you start a new session. Each bucket goes to one charity. If you picked several, Attention chooses the one furthest behind its target share, so your donations move toward your mix over time.
+2. **Give whenever you’re ready.** Run `/attention:donate` to open the charity’s transfer page. Scan the GiroCode (SEPA QR code) in a compatible banking app or enter the details manually. Check the recipient, IBAN, amount, and reference before approving in your bank. The money goes directly to the charity; Attention doesn’t take or move it.
+3. **Record it after you send it.** Run `/attention:done` to update your local history. Attention can’t tell whether your bank sent the transfer. If you haven’t sent it and want to drop the request, run `/attention:donate cancel`.
 
-Quick try without installing: `claude --plugin-dir ./hack26/plugins/attention`.
+![Example donation page for Welthungerhilfe showing the €10 transfer, QR code, and bank details](docs/donation-page.png)
 
-## Demo script (about 3 minutes)
+Use `/attention:status` to see your progress, `/attention:history` to review the transfers you’ve recorded, and `/attention:pause` or `/attention:resume` to control counting. Run `/attention:help` for the rest.
 
-1. `/attention:setup` – pick Ärzte ohne Grenzen, Welthungerhilfe and UNICEF with a mix of 50/30/20, rate `standard`, bucket €10, counting from the start of the month. The status line tree appears after the next reply.
-2. Work normally, or run `/attention:demo 10` to add a simulated €10 balance. After the next reply a notice appears and the tree bears fruit.
-3. `/attention:donate` – the charity's donation page opens with the GiroCode. Scan it with a banking app: recipient, IBAN, amount and reference are filled in. (In a demo, cancel in the banking app.)
-4. `/attention:done` – the donation is recorded. The next bucket goes to the favorite furthest behind its target share.
-5. `/attention:impact` – how much each favorite got so far. `/attention:panel` shows the same in a pane beside the chat.
+## Project details
 
-Updating from v0.1 ("Tokens for Good", plugin `give`): `claude plugin uninstall give`, then install `attention` as above. Data from v0.1 in `~/.config/give` is not moved.
-
-## Tests
-
-```
-node test/e2e.mjs
-claude plugin test plugins/attention   # the panel mod
-```
-
-The test builds fake transcripts in a temporary folder and checks counting (each message once, streamed deltas, the counting start, excluded projects, pause), the hook notices, the status line (auto-install with setup, styles, an existing status line is kept), donate and done, that commands and the status line render the same card, the sparkline and impact charts, history and CSV export, input checks, that command output has no emoji, and that no transcript text is stored. The QR code was also checked by decoding it with ZXing: it gives back the exact EPC payload.
-
-Validate the manifests with `claude plugin validate ./plugins/attention` and `claude plugin validate .`.
-
-## Layout
-
-```
-.claude-plugin/marketplace.json   marketplace with the plugin "attention"
-plugins/attention/
-  .claude-plugin/plugin.json      manifest + icon
-  CHANGELOG.md                    what changed per version (/attention:version)
-  commands/                       15 commands: setup, status, panel, impact, history, donate, done, favorites, config, …
-  hooks/hooks.json                SessionStart, Stop, SubagentStop → attention.mjs hook …
-  hooks/register.js               the panel (a Claude Code mod)
-  scripts/attention.mjs           command line used by commands and hooks
-  scripts/statusline.mjs          status line segment (copied to ~/.config/attention on install)
-  scripts/lib/                    transcript reading, ledger, EPC payload, QR, pixel tree, card, page
-  scripts/vendor/qrcode.mjs       qrcode-generator 2.0.4 (MIT, Kazuhiko Arase)
-  data/charities.json             charity catalog (22), also served by the website
-web/                              the website (see web/README.md)
-test/e2e.mjs                      end-to-end test
-```
-
-## Known limits of this proof of concept
-
-- Only Claude Code (terminal and the Desktop Code tab). Chat usage is not counted.
-- Each computer counts on its own; there is no sync between devices.
-- The plugin cannot see whether a transfer was really sent. `/attention:done` is your confirmation.
-- The status line is a terminal feature and may not show in the Desktop Code tab. The hook notices and commands work there.
-- Without the panel, command output is Markdown that Claude repeats. The panel needs Claude Code 2.1.287 or later (the Desktop app: 2.1.286).
-- Only charities from the bundled catalog. Custom charities with your own IBAN are not supported.
-
-## License
-
-The plugin is MIT licensed ([plugins/attention/LICENSE](plugins/attention/LICENSE)). The vendored QR encoder is MIT licensed by Kazuhiko Arase.
+- **Version 0.4.0:** [What’s new](plugins/attention/CHANGELOG.md#040--2026-11-28). Upgrading from 0.3.0 or earlier? Run `/attention:setup` again; older data isn’t migrated.
+- **More help:** [Plugin user guide](plugins/attention/README.md) · [Website and local build instructions](web/README.md)
+- **License:** The plugin is [MIT licensed](plugins/attention/LICENSE).
