@@ -1,0 +1,36 @@
+{
+  "verifiedOn": "2026-11-28",
+  "note": "Account data copied from each charity's own website or publications. Check again before each release.",
+  "charities": [
+    {
+      "id": "msf",
+      "name": "Ärzte ohne Grenzen",
+      "short": "MSF",
+      "topic": "Medical emergency aid",
+      "holder": "Ärzte ohne Grenzen e.V.",
+      "iban": "DE72370205000009709700",
+      "bic": "BFSWDE33XXX",
+      "source": "https://www.aerzte-ohne-grenzen.de/spenden"
+    },
+    {
+      "id": "unicef",
+      "name": "UNICEF Deutschland",
+      "short": "UNICEF",
+      "topic": "Children's rights and child aid",
+      "holder": "Deutsches Komitee für UNICEF e.V.",
+      "iban": "DE57370205000000300000",
+      "bic": "BFSWDE33XXX",
+      "source": "https://www.unicef.de/"
+    },
+    {
+      "id": "welthungerhilfe",
+      "name": "Welthungerhilfe",
+      "short": "WHH",
+      "topic": "Fight against hunger",
+      "holder": "Deutsche Welthungerhilfe e.V.",
+      "iban": "DE15370501980000001115",
+      "bic": "COLSDE33",
+      "source": "https://www.welthungerhilfe.org/regular-donation"
+    }
+  ]
+}
