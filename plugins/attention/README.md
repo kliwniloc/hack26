@@ -26,7 +26,7 @@ You need Node.js 18 or later on your `PATH`. There are no npm packages: the QR e
 ## How it works
 
 1. `/attention:setup`: pick favorite charities, their mix, a rate, a bucket size and when counting starts.
-2. Your balance grows after every Claude reply. When a bucket is full, the tree bears fruit and you get a reminder.
+2. Your balance grows after every Claude reply. When a bucket is full, the tree bears fruit and a notice appears once after that reply. Until you donate the bucket, every new session starts with a short reminder.
 3. `/attention:donate`: scan the GiroCode, check the transfer in your bank and approve it.
 4. `/attention:done`: record the transfer.
 

@@ -135,7 +135,7 @@
         </dl>
         <p>Use <code>/attention:config rate generous</code> to pick a preset, or <code>/attention:config rate 0.08</code> for a custom rate.</p>
         <h3>Buckets</h3>
-        <p>Your balance fills a bucket of a fixed size: €5, €10 (default), €20, €50, or a custom amount. Change it with <code>/attention:config bucket 20</code>. When the bucket is full, the tree bears fruit and Attention reminds you to donate.</p>
+        <p>Your balance fills a bucket of a fixed size: €5, €10 (default), €20, €50, or a custom amount. Change it with <code>/attention:config bucket 20</code>. When the bucket is full, the tree bears fruit. After that reply, a notice tells you once that the bucket is ready. Until you donate it, every new session starts with a short reminder.</p>
         <p>Each bucket goes to one charity, which you see while the bucket fills. After you donate it, the next bucket goes to the favorite with the largest gap, in euros, between its target share of all donations so far and what it got. If more than one bucket is full, you donate one bucket and the rest carries over.</p>
         <h3>Mix</h3>
         <p>The mix sets a target percentage for each favorite, adding up to 100. Over time, each favorite gets close to its share. Change it with <code>/attention:config mix msf:50,unicef:30,welthungerhilfe:20</code>. When you add or remove a favorite, the others are rebalanced proportionally.</p>
