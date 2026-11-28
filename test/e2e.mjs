@@ -216,6 +216,9 @@ ok('status line styles');
 
 // --- help, version, validation ---
 assert.match(run(['help']), /\/attention:impact/);
+assert.match(run(['charities']), /`light` €0\.025 · `standard` €0\.05 · `generous` €0\.10 · `committed` €0\.25/, 'rates keep their third decimal');
+assert.match(run(['config', 'rate', 'light']), /rate → €0\.025 per 1M weighted tokens \(light\)/);
+run(['config', 'rate', 'standard']);
 assert.match(run(['version']), /0\.4\.0/);
 assert.match(run(['favorites', 'add', 'nope']), /Unknown charity "nope"/);
 assert.match(run(['config', 'mix', 'msf:50,unicef:40']), /add up to 90%/);

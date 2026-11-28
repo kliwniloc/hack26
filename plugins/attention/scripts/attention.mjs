@@ -27,7 +27,7 @@ import {
 } from './lib/core.mjs';
 import { card } from './lib/card.mjs';
 import {
-  codeBlock, compact, day, hbar, money, pct, rateText, sparkline, table,
+  codeBlock, compact, day, hbar, money, pct, rateMoney, rateText, sparkline, table,
 } from './lib/format.mjs';
 import { claudeSettingsPath, configDir, file } from './lib/paths.mjs';
 import { makeQr, toSvg, toTerminal } from './lib/qr.mjs';
@@ -203,7 +203,7 @@ function cmdCharities() {
   title('Charities');
   out(table(['', 'ID', 'Charity', 'Cause'], loadCharities().map((c) => [mix[c.id] !== undefined ? `★ ${mix[c.id]}%` : '', `\`${c.id}\``, c.name, causeOf(c)])));
   out('');
-  out(`Rates per 1M weighted tokens: ${Object.entries(RATE_PRESETS).map(([k, r]) => `\`${k}\` ${money(r)}`).join(' · ')} (default \`${DEFAULT_RATE}\`). Buckets: ${BUCKET_PRESETS.map((b) => money(b)).join(', ')} (default ${money(DEFAULT_BUCKET)}).`);
+  out(`Rates per 1M weighted tokens: ${Object.entries(RATE_PRESETS).map(([k, r]) => `\`${k}\` ${rateMoney(r)}`).join(' · ')} (default \`${DEFAULT_RATE}\`). Buckets: ${BUCKET_PRESETS.map((b) => money(b)).join(', ')} (default ${money(DEFAULT_BUCKET)}).`);
 }
 
 function cmdSetup(args) {
@@ -372,7 +372,7 @@ function printStatusBody() {
     out(codeBlock(card(summaryOf(s), { more: [`14 days  ${sparkline(daily)}  peak ${peakText}`] })));
   }
   const demo = s.simulatedUnits ? ` · demo +${compact(s.simulatedUnits)}` : '';
-  out(`${compact(Math.max(0, s.units))} weighted tokens waiting${demo} · ${money(s.rate)} per 1M (${s.rateLabel}) · mix ${mixText(s)} · since ${day(s.countingSince)}`);
+  out(`${compact(Math.max(0, s.units))} weighted tokens waiting${demo} · ${rateMoney(s.rate)} per 1M (${s.rateLabel}) · mix ${mixText(s)} · since ${day(s.countingSince)}`);
 }
 
 function cmdStatus() {
