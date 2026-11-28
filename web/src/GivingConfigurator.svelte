@@ -1,6 +1,7 @@
 <script>
   import { donationHref, donationPath } from './donation.js';
-  import { allocateMonthly, budgetToCents, formatEuro, maxBudget, rebalanceShares, setShare, splitEvenly } from './giving.js';
+  import { allocateMonthly, formatEuro, rebalanceShares, setShare, splitEvenly } from './giving.js';
+  import { estimate, monthlyCents, setupCommand } from './estimate.svelte.js';
 
   const siteBase = import.meta.env.BASE_URL;
   let { catalog } = $props();
@@ -9,14 +10,18 @@
   const colors = ['#bce88b', '#85c9ab', '#e9c881', '#a1cfa1', '#88c6ce', '#dfaa94', '#ccd789', '#bdb4e0'];
 
   let cause = $state('all');
-  let entries = $state([]);
+  // The mix is part of the shared estimate: the preview and the install page use it too.
+  const entries = $derived(estimate.mix);
+  // A mix saved by an older visit may name a charity the catalog no longer has.
+  $effect(() => {
+    if (estimate.mix.some((e) => !byId[e.id])) estimate.mix = rebalanceShares(estimate.mix.filter((e) => byId[e.id]));
+  });
   let evenMode = true;
   let editAnchor = null;
-  let budget = $state(100);
   const causeCounts = $derived(Object.fromEntries(Object.keys(causes).map(key => [key, charities.filter(charity => charity.cause === key).length])));
   let shown = $derived(cause === 'all' ? charities : charities.filter(charity => charity.cause === cause));
   let selected = $derived(new Set(entries.map(({ id }) => id)));
-  let budgetCents = $derived(budgetToCents(budget));
+  let budgetCents = $derived(monthlyCents());
   let breakdown = $derived(allocateMonthly(entries, budgetCents));
 
   function toggleCharity(id) {
@@ -24,24 +29,34 @@
     const removing = selected.has(id);
     const next = removing ? entries.filter(entry => entry.id !== id) : [...entries, { id, percent: 0 }];
     if (next.length < 2) evenMode = true;
-    if (evenMode) entries = splitEvenly(next);
-    else if (removing) entries = rebalanceShares(next);
-    else entries = setShare(next, id, Math.floor(100 / next.length));
+    if (evenMode) estimate.mix = splitEvenly(next);
+    else if (removing) estimate.mix = rebalanceShares(next);
+    else estimate.mix = setShare(next, id, Math.floor(100 / next.length));
   }
 
   function adjustShare(id, value) {
     const current = entries.find(entry => entry.id === id)?.percent;
     if (!Number.isFinite(value) || value === current || entries.length < 2) return current;
     // Use the same starting ratio during consecutive edits of this slider, even at 100%.
-    if (editAnchor?.id !== id) editAnchor = { id, entries };
-    entries = setShare(editAnchor.entries, id, value);
+    if (editAnchor?.id !== id) editAnchor = { id, entries: $state.snapshot(estimate.mix) };
+    estimate.mix = setShare(editAnchor.entries, id, value);
     evenMode = false;
     return entries.find(entry => entry.id === id).percent;
   }
 
+  let copyStatus = $state('');
+  async function copySetup() {
+    try {
+      await navigator.clipboard.writeText(setupCommand());
+      copyStatus = 'Copied.';
+    } catch {
+      copyStatus = 'Select the command and copy it.';
+    }
+  }
+
   function evenSplit() {
     editAnchor = null;
-    entries = splitEvenly(entries);
+    estimate.mix = splitEvenly(entries);
     evenMode = true;
   }
 </script>
@@ -51,7 +66,7 @@
     <div class="section-heading">
       <p class="eyebrow section-index"><span>03</span> GIVING CONFIGURATOR</p>
       <h2 id="configure-title">Build your giving <em>mix.</em></h2>
-      <p>Learn what each charity does, choose the ones you’d like to support, and decide how to split your monthly donation budget.</p>
+      <p>Learn what each charity does, choose the ones you’d like to support, and decide how to split your donations. The amounts come from your estimate above.</p>
     </div>
 
     <div class="config-grid">
@@ -139,15 +154,9 @@
               <h3>Your donation breakdown</h3>
             </div>
           </div>
-          <label class="budget-label" for="example-budget">
-            <span>Example monthly donation budget</span>
-            <span class="number-control">
-              <span aria-hidden="true">€</span>
-              <input id="example-budget" type="number" min="0.01" max={maxBudget} step="0.01" inputmode="decimal" bind:value={budget} aria-invalid={budgetCents === null} />
-            </span>
-          </label>
-          {#if budgetCents === null}
-            <p class="panel-note" role="status">Enter a budget between €0.01 and €100,000, with up to two decimal places.</p>
+          <p class="budget-source">From your <a href="#demo">estimate</a>: {formatEuro(budgetCents)} a month, in €{estimate.bucket} buckets.</p>
+          {#if !budgetCents}
+            <p class="panel-note" role="status">Enter how much you code in the <a href="#demo">demo</a> to see the amounts.</p>
           {:else if breakdown}
             <div class="budget-totals" aria-live="polite">
               <span>Per month <strong>{formatEuro(budgetCents)}</strong></span>
@@ -176,6 +185,15 @@
                 {/each}
               </tbody>
             </table>
+            <div class="setup-command">
+              <p>Set up the plugin with this mix:</p>
+              <code>{setupCommand()}</code>
+              <div class="setup-actions">
+                <button class="small-action" type="button" onclick={copySetup}>Copy</button>
+                <a class="small-action" href={`${siteBase}install/`}>Install with this mix</a>
+                <span role="status">{copyStatus}</span>
+              </div>
+            </div>
           {:else}
             <p class="panel-note" role="status">Select your charities to see the amount each would receive.</p>
           {/if}
@@ -190,6 +208,12 @@
   .section-heading p:last-child { max-width: 58ch; }
   .config-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(14px, 3vw, 36px); margin-top: 36px; align-items: start; }
   .config-plan { display: grid; gap: 16px; min-width: 0; }
+  .budget-source { margin-top: 17px; font-size: 14px; color: var(--muted); }
+  .setup-command { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--line); background: var(--surface-tint); font-size: 14px; }
+  .setup-command p { margin: 0 0 6px; color: var(--muted); }
+  .setup-command code { display: block; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; color: var(--ink); }
+  .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+  .setup-actions span { font-size: 13px; color: var(--leaf); }
   .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); padding: clamp(14px, 2.5vw, 26px); box-shadow: 3px 3px 0 var(--panel-shadow); }
   .panel-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 14px; }
   .panel-index, .selection-count, .picker-controls label, .budget-totals span { font: 11px/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }

@@ -163,7 +163,7 @@ h3 { font: 700 clamp(21px, 2.3vw, 28px)/1.11 var(--display); letter-spacing: -.0
 .step p { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 32ch; }
 
 .demo { background: var(--paper-alt); border-top: 1px solid var(--line); }
-.demo-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: clamp(32px, 7vw, 116px); }
+.demo-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(32px, 5vw, 80px); }
 .demo-copy h2 { max-width: 9ch; }
 .demo-copy > p:not(.eyebrow) { max-width: 45ch; }
 fieldset { padding: 0; margin: 21px 0 0; border: 0; min-inline-size: 0; }
@@ -241,3 +241,12 @@ footer .wordmark { color: var(--ink); }
   .title-measure { visibility: visible; }
   .title-typed { visibility: hidden; }
 }
+
+/* The estimator's token field, under the usage profiles. */
+.token-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.token-field input { width: 110px; min-height: 38px; padding: 6px 8px; border: 1px solid var(--line-strong); background: var(--surface-subtle); color: var(--ink); font: 14px var(--mono); }
+.token-field input:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
+.demo-window { min-width: 0; }
+.demo-window .demo-note { margin-top: 14px; }
+.demo-window .result { margin-top: 18px; }
+.demo-window .result strong { font-size: clamp(22px, 3vw, 30px); }
