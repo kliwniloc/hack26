@@ -8,27 +8,37 @@
   const siteBase = import.meta.env.BASE_URL;
   const sections = [
     ['getting-started', 'Getting started'],
-    ['using-attention', 'Using Attention'],
+    ['counting', 'How tokens are counted'],
+    ['rates-buckets', 'Rates, buckets and mix'],
     ['making-a-donation', 'Making a donation'],
+    ['panel-status-line', 'Panel and status line'],
     ['commands', 'Command reference'],
-    ['local-data', 'Local data'],
+    ['local-data', 'Privacy and local data'],
     ['troubleshooting', 'Troubleshooting'],
   ];
+  const rates = [
+    ['light', '€0.025', '~€5'],
+    ['standard', '€0.05', '~€10'],
+    ['generous', '€0.10', '~€20'],
+    ['committed', '€0.25', '~€50'],
+  ];
+  // Backticks in a description mark code.
   const commands = [
-    [['setup'], 'Choose favorites, a rate, a threshold, a counting start, and a giving mode.'],
-    [['status'], 'See the balance, tree, and the last 14 days of usage.'],
-    [['panel'], 'Open a pane with the tree, balance, activity, and donation controls on supported Claude Code versions.'],
-    [['favorites'], 'List charities, use add <id> or remove <id>, or add your own with --custom-name and --custom-iban.'],
-    [['config'], 'Show or set the rate, threshold, giving mode, split weights, rounding, status line style, and project exclusions.'],
-    [['donate', 'donate cancel'], 'Open the local QR page or discard an open request without clearing the balance.'],
-    [['done'], 'Record the transfers in the open request after sending them through your bank.'],
-    [['impact'], 'See amounts you recorded by charity and month.'],
-    [['history', 'history export'], 'Review recorded transfers or export them as donations.csv.'],
-    [['pause', 'resume'], 'Pause or resume counting toward your balance.'],
-    [['statusline'], 'Show the status line, install or remove it, or switch to tree, compact, or minimal.'],
+    [['setup'], 'Choose favorites, their mix, a rate, a bucket size, and when counting starts. Also sets up the status line.'],
+    [['status'], 'Open the Status pane: tree, balance, the last 14 days, and Donate. `/attention:status text` prints in the chat instead.'],
+    [['panel'], 'Open the Status pane.'],
+    [['impact'], 'See how much each charity got, by charity and by month.'],
+    [['history', 'history export'], 'Review recorded transfers, newest first, or export them as `donations.csv`.'],
+    [['config'], 'Show all settings. `config <key> <value>` changes one: `rate`, `bucket`, `mix`, `statusline`, `exclude`, or `site`.'],
+    [['favorites'], 'List all charities. Use `add <id>` or `remove <id>` to change your favorites.'],
+    [['donate', 'donate cancel'], 'Open the donation page for the full bucket, or drop an open transfer without clearing the balance.'],
+    [['done'], 'Record the transfer after you sent it through your bank.'],
+    [['pause', 'resume'], 'Pause counting, or count again from now. Your balance stays.'],
+    [['statusline'], 'Show the status line, `install` or `uninstall` it, or switch to `tree`, `compact`, or `minimal`.'],
     [['demo 10'], 'Add €10 of simulated balance. Use a separate demo setup: this changes the local balance and can produce a payable QR code.'],
     [['help', 'version'], 'See the command overview, installed version, or changelog.'],
   ];
+  const segments = text => text.split('`').map((part, index) => ({ part, code: index % 2 === 1 }));
   let activeSection = $state('');
 
   function updateSection() {
@@ -94,38 +104,67 @@
 
       <section id="getting-started" aria-labelledby="start-title">
         <h2 id="start-title">Getting started</h2>
-        <p>You’ll need Claude Code, Node.js 18 or later on your PATH, and GitHub credentials with access to the private project repository. Attention works in the terminal and the Code tab of Claude Desktop.</p>
+        <p>You’ll need Claude Code and Node.js 18 or later on your PATH. Attention works in the terminal and the Code tab of Claude Desktop. There’s no server, no account, and no payment provider: the money goes straight from your bank to the charity.</p>
         <ol>
           <li>Install using the <a href={`${siteBase}install/`}>copyable prompt</a> or <a href={`${siteBase}install/#manual-install`}>terminal commands</a>.</li>
           <li>Start a new Claude Code session so the plugin’s hooks load.</li>
-          <li>Run <code>/attention:setup</code>. Choose your favorite charities, a rate, a reminder threshold, and whether to count from now or from the start of this month. With multiple favorites, choose rotation or splitting.</li>
+          <li>Run <code>/attention:setup</code>. Choose your favorite charities and their mix, a rate, a bucket size, and whether to count from now or from the start of this month.</li>
           <li>After the next reply, look for the tree in the terminal status line. Setup keeps an existing status line and adds Attention after it.</li>
         </ol>
+        <p>You can also pass everything at once, for example <code>/attention:setup --mix msf:50,unicef:50 --rate standard --bucket 10 --since month</code>. Use <code>--favorites msf,unicef</code> instead of <code>--mix</code> for an even split.</p>
       </section>
 
-      <section id="using-attention" aria-labelledby="usage-title">
-        <h2 id="usage-title">Using Attention</h2>
-        <p>The tree grows from seed to fruit as your balance approaches the reminder threshold. Run <code>/attention:status</code> to see the balance and the last 14 days of activity. The terminal status line updates after Claude replies; it may not appear in Claude Desktop, where commands and notices are still available.</p>
-        <p>Use <code>/attention:statusline compact</code> for a one-line tree or <code>/attention:statusline minimal</code> for one line without the tree. The optional <code>/attention:panel</code> requires Claude Code 2.1.287 or later (Claude Desktop 2.1.286 or later). Without panel support, use the regular status and history commands.</p>
-        <h3>How the balance is calculated</h3>
-        <p>Attention doesn’t read your bill. It weights input tokens ×1, output ×5, cache writes ×1.25, and cache reads ×0.1. Your rate sets the donation amount per million weighted tokens:</p>
+      <section id="counting" aria-labelledby="counting-title">
+        <h2 id="counting-title">How tokens are counted</h2>
+        <p>Attention doesn’t read your bill. It reads the usage numbers in your Claude Code transcripts, <code>~/.claude/projects/**/*.jsonl</code>. That covers every session and every subagent. Each API response counts once, even when a resumed session copies it into a new file.</p>
+        <p>Not every token costs the same, so Attention weights them like typical API list prices: input tokens ×1, cache writes ×1.25, cache reads ×0.1, and output ×5. The sum is your <strong>weighted tokens</strong>.</p>
+        <h3>Why cache reads dominate</h3>
+        <p>On every turn, Claude Code sends the whole conversation again. Most of it comes from the prompt cache, so cache reads are often more than 90% of your raw tokens. At ×0.1, they count far less than their raw number suggests.</p>
+        <h3>Why other tools show different numbers</h3>
+        <p>Tools count different things. Some add up all raw tokens, cache reads included, which gives very large numbers. Others show only input plus output, which gives small ones. Attention shows weighted tokens, which sit in between.</p>
+      </section>
+
+      <section id="rates-buckets" aria-labelledby="rates-title">
+        <h2 id="rates-title">Rates, buckets and mix</h2>
+        <h3>Rate</h3>
+        <p>Your rate sets the donation amount per million weighted tokens. The monthly amounts assume about 200 million weighted tokens a month:</p>
         <dl class="rates">
-          <div><dt><code>light</code></dt><dd>€0.02</dd></div>
-          <div><dt><code>standard</code> (default)</dt><dd>€0.05</dd></div>
-          <div><dt><code>generous</code></dt><dd>€0.15</dd></div>
+          {#each rates as [name, rate, month] (name)}
+            <div><dt><code>{name}</code>{#if name === 'standard'} (default){/if}</dt><dd>{rate} <span>{month} a month</span></dd></div>
+          {/each}
         </dl>
-        <p>For example, 200 million weighted tokens at the standard rate add up to €10. Use <code>/attention:config rate 0.10</code> for a custom rate, or <code>/attention:config threshold 20</code> to change when the reminder appears.</p>
+        <p>Use <code>/attention:config rate generous</code> to pick a preset, or <code>/attention:config rate 0.08</code> for a custom rate.</p>
+        <h3>Buckets</h3>
+        <p>Your balance fills a bucket of a fixed size: €5, €10 (default), €20, €50, or a custom amount. Change it with <code>/attention:config bucket 20</code>. When the bucket is full, the tree bears fruit. After that reply, a notice tells you once that the bucket is ready. Until you donate it, every new session starts with a short reminder.</p>
+        <p>Each bucket goes to one charity, which you see while the bucket fills. After you donate it, the next bucket goes to the favorite with the largest gap, in euros, between its target share of all donations so far and what it got. If more than one bucket is full, you donate one bucket and the rest carries over.</p>
+        <h3>Mix</h3>
+        <p>The mix sets a target percentage for each favorite, adding up to 100. Over time, each favorite gets close to its share. Change it with <code>/attention:config mix msf:50,unicef:30,welthungerhilfe:20</code>. When you add or remove a favorite, the others are rebalanced proportionally.</p>
       </section>
 
       <section id="making-a-donation" aria-labelledby="donation-title">
         <h2 id="donation-title">Making a donation</h2>
-        <p><strong>Rotate</strong> gives the full amount to one favorite and advances to the next after you record the transfer. <strong>Split</strong> divides the amount among your favorites, with a separate QR code for each transfer. Switch with <code>/attention:config mode split</code>. Set weights in favorites order, for example <code>/attention:config weights 2,1</code> for two favorites.</p>
         <ol>
-          <li>Run <code>/attention:donate</code> to open the local donation page with its GiroCode (SEPA QR code).</li>
-          <li>Scan each code inside a compatible banking app. Check the recipient, IBAN, amount, and reference before approving each transfer in your bank.</li>
-          <li>Once you’ve sent all transfers in the request, run <code>/attention:done</code> to record them locally. Attention can’t tell whether your bank sent a transfer.</li>
+          <li>Run <code>/attention:donate</code>. Your browser opens the charity’s donation page on this website, with the bucket amount and the charity’s requested reference filled in. The panel and the terminal also show the GiroCode (SEPA QR code) locally.</li>
+          <li>Scan the code inside a compatible banking app. Check the recipient, IBAN, amount, and reference before approving the transfer in your bank.</li>
+          <li>Once you’ve sent it, run <code>/attention:done</code> to record it locally. Attention can’t tell whether your bank sent a transfer.</li>
         </ol>
-        <p>Changed your mind before sending? <code>/attention:donate cancel</code> drops the request and keeps your balance. It can’t cancel a bank transfer. The <a href={`${siteBase}#configure`}>website’s giving mix</a> is separate from the plugin and offers a <strong>Donate once</strong> link on each charity profile.</p>
+        <p>Changed your mind before sending? <code>/attention:donate cancel</code> drops the request and keeps your balance. It can’t cancel a bank transfer.</p>
+        <p>In Germany, a bank statement is enough proof for donations up to €300. <code>/attention:history export</code> writes all transfers to a CSV file for your tax records.</p>
+        <h3>Charities</h3>
+        <p>The 22 charities come from the catalog bundled with the plugin, <code>plugins/attention/data/charities.json</code>. This website serves the same catalog. The plugin’s list updates when you update or reinstall it. Custom charities with your own IBAN aren’t supported. The <a href={`${siteBase}#configure`}>website’s giving mix</a> is separate from the plugin and offers a <strong>Donate once</strong> link on each charity profile.</p>
+      </section>
+
+      <section id="panel-status-line" aria-labelledby="panel-title">
+        <h2 id="panel-title">Panel and status line</h2>
+        <h3>The panel</h3>
+        <p>The panel is a Claude Code mod. It requires Claude Code 2.1.287 or later (Claude Desktop 2.1.286 or later).</p>
+        <ul>
+          <li><code>/attention:panel</code> and <code>/attention:status</code> open the Status pane: the tree, your balance, a 14-day chart, and Donate. While a transfer is open, it shows Done and Cancel instead.</li>
+          <li><code>/attention:impact</code>, <code>/attention:history</code>, and <code>/attention:config</code> open their own panes, which the app shows as tabs.</li>
+        </ul>
+        <p>With arguments, such as <code>/attention:impact text</code>, or without panel support, the commands print in the chat instead.</p>
+        <h3>The status line</h3>
+        <p>The status line shows a three-row card with a pixel tree that grows as your bucket fills. It updates after Claude replies. Use <code>/attention:statusline compact</code> for a one-line tree or <code>/attention:statusline minimal</code> for one line without the tree. The status line is a terminal feature; in Claude Desktop, use the panel.</p>
       </section>
 
       <section id="commands" aria-labelledby="commands-title">
@@ -135,24 +174,28 @@
           {#each commands as [names, description] (names[0])}
             <div>
               <dt>{#each names as name}<code>/attention:{name}</code>{/each}</dt>
-              <dd>{description}</dd>
+              <dd>{#each segments(description) as { part, code }, index (index)}{#if code}<code>{part}</code>{:else}{part}{/if}{/each}</dd>
             </div>
           {/each}
         </dl>
       </section>
 
       <section id="local-data" aria-labelledby="data-title">
-        <h2 id="data-title">Local data</h2>
-        <p>The <code>SessionStart</code>, <code>Stop</code>, and <code>SubagentStop</code> hooks read usage from local Claude Code transcripts. Attention counts each API message once and doesn’t store prompt or reply text. Claude Chat usage, excluded projects, and usage while paused don’t add to your balance. Devices don’t sync.</p>
-        <p>Settings, the ledger, and exported history live in <code>~/.config/attention/</code> by default, or <code>%APPDATA%\attention</code> on Windows. Built-in charity accounts ship with the plugin; it doesn’t pull live account details from the website. Verify account details with the charity before sending.</p>
+        <h2 id="data-title">Privacy and local data</h2>
+        <p>The <code>SessionStart</code>, <code>Stop</code>, and <code>SubagentStop</code> hooks read usage from local Claude Code transcripts. Attention stores only token counts, never prompt or reply text. Claude Chat usage, excluded projects, and usage while paused don’t add to your balance. Devices don’t sync.</p>
+        <p>Settings, the ledger, and exported history live in <code>~/.config/attention/</code> by default, or <code>%APPDATA%\attention</code> on Windows. Nothing leaves your computer except the charity and amount in the donation page link. Verify account details with the charity before sending.</p>
       </section>
 
       <section id="troubleshooting" aria-labelledby="help-title">
         <h2 id="help-title">Troubleshooting</h2>
         <h3>Claude Code can’t find the plugin</h3>
-        <p>Check that Git can clone <code>kliwniloc/hack26</code> with your credentials. In <code>/plugin</code>, look for <code>attention@attention-is-all-they-need</code> in <strong>Installed</strong>, then start a new session. If the commands load but fail, run <code>node --version</code> in your shell and check that Node.js 18 or later is on your PATH.</p>
+        <p>Check that Git can clone <code>kliwniloc/hack26</code>. In <code>/plugin</code>, look for <code>attention@attention-is-all-they-need</code> in <strong>Installed</strong>, then start a new session. If the commands load but fail, run <code>node --version</code> in your shell and check that Node.js 18 or later is on your PATH.</p>
+        <h3>Nothing is counted</h3>
+        <p>Start a new session after installing so the hooks load. Check in <code>/attention:config</code> that counting isn’t paused and the project isn’t excluded.</p>
         <h3>The tree doesn’t show up</h3>
-        <p>In the terminal, run <code>/attention:statusline</code> to inspect it or <code>/attention:statusline install</code> to restore it. In the Desktop Code tab, use <code>/attention:status</code> instead.</p>
+        <p>In the terminal, run <code>/attention:statusline</code> to inspect it or <code>/attention:statusline install</code> to restore it. In the Desktop Code tab, use <code>/attention:panel</code> instead.</p>
+        <h3>The panel doesn’t open</h3>
+        <p>Update Claude Code to 2.1.287 or later (Claude Desktop 2.1.286 or later). Until then, the commands print in the chat.</p>
         <h3>Remove Attention</h3>
         <p>Before uninstalling, run <code>/attention:statusline uninstall</code> to remove the tree and restore your previous status line. Then uninstall Attention from <strong>Installed</strong> in <code>/plugin</code>. Local history is separate; export it first if you plan to delete the local data folder.</p>
       </section>
@@ -188,7 +231,7 @@
   .docs-body section p, .docs-body li { color: var(--muted); }
   .docs-body section p + p { margin-top: 10px; }
   .docs-body section a { color: var(--leaf); text-decoration: underline; text-underline-offset: .2em; }
-  .docs-body ol { margin: 10px 0; padding-inline-start: 1.4em; }
+  .docs-body ol, .docs-body ul { margin: 10px 0; padding-inline-start: 1.4em; }
   .docs-body li + li { margin-top: 6px; }
   code { font: .85em var(--mono); color: var(--ink); background: var(--surface-tint); padding: .12em .34em; overflow-wrap: anywhere; }
   .rates, .commands { margin-block: 14px; border: 1px solid var(--line); background: var(--preview-surface); }
@@ -196,7 +239,8 @@
   .rates div + div, .commands div + div { border-top: 1px solid var(--line); }
   .rates div { display: flex; justify-content: space-between; gap: 8px; }
   .rates dd, .commands dd { margin: 0; }
-  .commands div { display: grid; grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr); gap: 6px 14px; }
+  .rates dd span { margin-inline-start: 10px; color: var(--muted); font-size: 14px; }
+  .commands div { display: grid; grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr); gap: 6px 14px; }
   .commands dt { display: flex; flex-direction: column; align-items: start; gap: 4px; }
   .commands dd { color: var(--muted); font-size: 14px; }
   @media (max-width: 500px) { .commands div { grid-template-columns: minmax(0, 1fr); } }

@@ -26,7 +26,7 @@ The public site is `https://home.cit.tum.de/~wilk/hack26/`. The build includes d
 
 ## Claude Code installation
 
-**Install** (`/install/`) offers a copyable setup prompt and exact terminal commands for `attention@attention-is-all-they-need`. Both use the marketplace on the default branch of `kliwniloc/hack26` and require access to the private repository. **Docs** (`/docs/`) covers `/attention:setup`, token counting, donations, all plugin commands, and removal.
+**Install** (`/install/`) offers a copyable setup prompt and exact terminal commands for `attention@attention-is-all-they-need`. Both use the marketplace on the default branch of `kliwniloc/hack26`. **Docs** (`/docs/`) covers `/attention:setup`, token counting, donations, all plugin commands, and removal.
 
 If the marketplace source changes, update the prompt and terminal instructions in `src/InstallPage.svelte` together.
 
