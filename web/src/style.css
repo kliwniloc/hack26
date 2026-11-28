@@ -25,7 +25,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .site-header { height: 72px; background: var(--chrome); color: var(--ink); border-bottom: 1px solid var(--line); }
 .header-inner { width: var(--frame); height: 100%; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .wordmark { font: 700 25px/.95 var(--display); letter-spacing: -.065em; display: inline-flex; align-items: center; gap: 9px; width: fit-content; }
-.wordmark svg { width: 21px; height: 21px; color: var(--leaf); }
+.wordmark img { flex: none; }
 .brand-dot { color: var(--leaf); }
 .header-actions { display: flex; align-items: center; gap: clamp(10px, 2vw, 24px); }
 .scene-bar, .back-top { font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .09em; }
@@ -215,7 +215,6 @@ footer .wordmark { color: var(--ink); }
   :root { --frame: calc(100% - 36px); }
   .site-header { height: 60px; }
   .wordmark { font-size: 22px; }
-  .wordmark svg { width: 18px; height: 18px; }
   .header-inner { gap: 10px; }
   .header-actions { gap: 8px; }
   .hero { min-height: max(570px, calc(100vh - 60px)); min-height: max(570px, calc(100svh - 60px)); }
