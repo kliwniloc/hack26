@@ -19,14 +19,14 @@ From GitHub (the repository is private, so you need access and GitHub set up on 
 
 ```
 claude plugin marketplace add kliwniloc/hack26
-claude plugin install attention@attention-is-all-they-need
+claude plugin install attention@attention-is-all-they-need --scope user
 ```
 
 From a local clone (for testing):
 
 ```
 claude plugin marketplace add ./hack26
-claude plugin install attention@attention-is-all-they-need
+claude plugin install attention@attention-is-all-they-need --scope user
 ```
 
 Inside a Claude Code session, the same works with `/plugin marketplace add …` and `/plugin install attention@attention-is-all-they-need`. In Claude Desktop, use the Code tab. Start a new session after you install the plugin, so its hooks load.

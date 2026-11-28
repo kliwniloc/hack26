@@ -10,10 +10,16 @@ A Claude Code plugin. It counts your Claude Code token usage on your computer an
 
 ```
 claude plugin marketplace add kliwniloc/hack26
-claude plugin install attention@attention-is-all-they-need
+claude plugin install attention@attention-is-all-they-need --scope user
 ```
 
-Then start a new session, so the hooks load, and run `/attention:setup`.
+Then start a new session, so the hooks load, and run `/attention:setup`. You can also pass everything at once:
+
+```
+/attention:setup --mix msf:50,unicef:50 --rate standard --bucket 10 --since month
+```
+
+Use `--favorites msf,unicef` instead of `--mix` for an even split. `--since` takes `month`, `now` or a date like `2026-11-01`.
 
 You need Node.js 18 or later on your `PATH`. There are no npm packages: the QR encoder ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT) is vendored in `scripts/vendor/`.
 
@@ -33,7 +39,7 @@ You need Node.js 18 or later on your `PATH`. There are no npm packages: the QR e
 | `/attention:panel` | Opens the Status pane |
 | `/attention:impact` | How much each charity got, per charity and per month |
 | `/attention:history` | Every transfer, newest first. `history export` writes `donations.csv` |
-| `/attention:config` | All settings. `config <key> <value>` changes one: `mix`, `rate`, `bucket`, `statusline`, `exclude` |
+| `/attention:config` | All settings. `config <key> <value>` changes one: `rate`, `bucket`, `mix`, `statusline`, `exclude`, `site` |
 | `/attention:favorites` | Lists all charities. `add <id>` or `remove <id>` changes your favorites |
 | `/attention:donate` | Opens the donation page for the full bucket. `donate cancel` drops an open transfer |
 | `/attention:done` | Records the transfer you sent |
@@ -80,12 +86,13 @@ The rate is in euros per 1 million weighted tokens. To change it, run `/attentio
 
 - **Bucket:** your balance fills a bucket of a fixed size: €5, €10, €20, €50 or custom. The default is €10. To change it, run `/attention:config bucket <amount>`.
 - **One charity per bucket:** each bucket goes to one charity, which you see while it fills. After you donate it, the next bucket goes to the favorite with the largest euro gap to its target share of all donations so far.
-- **Mix:** a target percentage per favorite. The percentages add up to 100. Adding or removing a favorite rebalances the others proportionally.
+- **Mix:** a target percentage per favorite. The percentages add up to 100. To change it, run `/attention:config mix msf:50,unicef:30,welthungerhilfe:20`. Adding or removing a favorite rebalances the others proportionally.
 - **More than one bucket full:** you donate one bucket, and the rest carries over.
 
 ## Donating
 
 - `/attention:donate` opens the website's donation page, `/donate/<id>/?amount=…`, with the reference the charity asks for. The panel and the terminal also show the QR code locally.
+- The website is the plugin's homepage by default. To use another copy of the site, run `/attention:config site https://example.org/attention/` (an https address ending in `/`). `site default` goes back.
 - `/attention:done` records the transfer. The plugin can't see your bank, so this is your confirmation.
 - `/attention:donate cancel` drops the open transfer. Nothing is recorded, and your balance stays.
 - In Germany a bank statement is enough proof for donations up to €300. `/attention:history export` writes a CSV for your tax records.
