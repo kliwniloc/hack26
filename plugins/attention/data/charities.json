@@ -11,6 +11,7 @@
     {
       "id": "msf",
       "name": "Ärzte ohne Grenzen",
+      "shortName": "MSF",
       "cause": "aid",
       "description": "Emergency medical care in conflict zones, disaster areas, and epidemics.",
       "about": "The German section of Médecins Sans Frontières (Doctors Without Borders) is part of an international movement that provides medical care based on need. Its teams work where health services are overwhelmed or out of reach, including during wars, natural disasters, and disease outbreaks. They treat patients directly and help contain epidemics.",
@@ -27,6 +28,7 @@
     {
       "id": "welthungerhilfe",
       "name": "Welthungerhilfe",
+      "shortName": "WHH",
       "cause": "aid",
       "description": "Hunger relief, clean water, sustainable agriculture, and long-term development.",
       "about": "Welthungerhilfe works to reduce hunger and poverty by making it easier for people to access enough nutritious food over the long term. Its projects support farming practices that can withstand difficult conditions and improve access to safe water and sanitation. It also provides emergency aid when crises threaten those basics.",
@@ -43,6 +45,7 @@
     {
       "id": "unicef",
       "name": "UNICEF Deutschland",
+      "shortName": "UNICEF",
       "cause": "aid",
       "description": "Healthcare, education, and emergency support for children worldwide.",
       "about": "UNICEF is the United Nations Children’s Fund. It works with governments and other partners so children can access basic care, attend school, and be protected from violence, including during wars and disasters. UNICEF Deutschland supports that work and advocates for children’s rights in Germany, using the UN Convention on the Rights of the Child as its guide.",
@@ -59,6 +62,7 @@
     {
       "id": "save-the-children",
       "name": "Save the Children Deutschland",
+      "shortName": "Save the Children",
       "cause": "aid",
       "description": "Education, healthcare, and protection for children affected by poverty and crises.",
       "about": "Save the Children is an independent child-rights organization working with children and families in Germany and internationally. Its work includes helping children continue learning, get healthcare, and stay safe when crises interrupt everyday life. It also works to prevent abuse and exploitation and to make sure children can have a say in decisions that affect them.",
@@ -75,6 +79,7 @@
     {
       "id": "aktion-deutschland-hilft",
       "name": "Aktion Deutschland Hilft",
+      "shortName": "ADH",
       "cause": "aid",
       "description": "An alliance coordinating emergency relief after disasters and conflict.",
       "about": "Aktion Deutschland Hilft is an alliance of German relief organizations rather than a single field organization. When a major disaster or humanitarian crisis strikes, its members coordinate with local partners to provide essentials such as food, drinking water, and medical care. The alliance also supports disaster preparedness to help communities reduce risks before emergencies.",
@@ -91,6 +96,7 @@
     {
       "id": "krebshilfe",
       "name": "Deutsche Krebshilfe",
+      "shortName": "Krebshilfe",
       "cause": "health",
       "description": "Cancer research, prevention, early detection, and support for patients and families.",
       "about": "Deutsche Krebshilfe funds research into how cancer develops and how it can be detected and treated, including work on childhood cancers. Alongside funding research, it publishes information on prevention and early detection and provides advice and support to people coping with a cancer diagnosis or hardship linked to their illness.",
@@ -123,6 +129,7 @@
     {
       "id": "depressionshilfe",
       "name": "Stiftung Deutsche Depressionshilfe und Suizidprävention",
+      "shortName": "Depressionshilfe",
       "cause": "health",
       "description": "Depression research, suicide prevention, and mental health education.",
       "about": "The foundation works to improve depression care and prevent suicide in Germany. It conducts research, including the Deutschland-Barometer survey on how people understand and experience depression. It also helps people and their families find information and support through resources such as its depression information line, moderated forums, and an online self-management program.",
@@ -139,6 +146,7 @@
     {
       "id": "tafel",
       "name": "Tafel Deutschland",
+      "shortName": "Tafel",
       "cause": "welfare",
       "description": "Rescues surplus food and shares it with people experiencing poverty.",
       "about": "Tafel Deutschland is the umbrella organization for local Tafeln, where volunteers collect surplus food that is still good to eat and distribute it to people on low incomes. The national organization supports the local groups and represents their interests. Some local Tafeln also offer warm meals, tutoring, or a place to meet other people.",
@@ -155,6 +163,7 @@
     {
       "id": "stadtmission",
       "name": "Berliner Stadtmission",
+      "shortName": "Stadtmission",
       "cause": "welfare",
       "description": "Shelter, meals, medical assistance, and support for people without housing.",
       "about": "Berliner Stadtmission runs practical services for people experiencing homelessness in Berlin. Its winter shelters offer a bed, a hot meal, and access to medical help, while cold-weather buses and a mobile clinic reach people who cannot get to a shelter. Day services provide things like showers, laundry, and social advice.",
@@ -203,6 +212,7 @@
     {
       "id": "tierschutzbund",
       "name": "Deutscher Tierschutzbund",
+      "shortName": "Tierschutzbund",
       "cause": "nature",
       "description": "Supports animal shelters and advocates for stronger animal welfare.",
       "about": "Deutscher Tierschutzbund is the umbrella organization for animal shelters and animal welfare groups in Germany. It supports its member shelters with food, equipment, and emergency aid, and runs its own facilities for animals in need. It also uses public campaigns and advice to bring attention to animal welfare issues beyond the shelters.",
@@ -235,6 +245,7 @@
     {
       "id": "deutsche-umwelthilfe",
       "name": "Deutsche Umwelthilfe",
+      "shortName": "DUH",
       "cause": "nature",
       "description": "Research, public advocacy, and legal action on environmental and consumer protection.",
       "about": "Deutsche Umwelthilfe investigates environmental problems and pushes for existing rules to be enforced. It uses research, public campaigns, and legal action on issues such as air pollution from traffic. Its work also covers consumer protection, waste prevention, and reuse.",
@@ -299,6 +310,7 @@
     {
       "id": "deutsche-wildtier-stiftung",
       "name": "Deutsche Wildtier Stiftung",
+      "shortName": "Wildtier Stiftung",
       "cause": "nature",
       "description": "Research and practical conservation for wild animals and their habitats.",
       "about": "Deutsche Wildtier Stiftung supports research into wild animals and works to protect the places they live. Its projects include studying bats and developing wildlife-friendly ways to manage farmland and forests. It also publishes species profiles and runs nature education programs.",
@@ -315,6 +327,7 @@
     {
       "id": "one-earth-one-ocean",
       "name": "One Earth – One Ocean",
+      "shortName": "OEOO",
       "cause": "nature",
       "description": "Collects plastic litter from waterways and recovers lost fishing gear.",
       "about": "One Earth – One Ocean works to remove litter from rivers, coastal waters, and seas. It uses collection vessels suited to different waterways and runs cleanup projects with local partners. In the Baltic Sea it also helps recover lost fishing nets, which can keep trapping wildlife after they are abandoned.",
@@ -331,6 +344,7 @@
     {
       "id": "amnesty",
       "name": "Amnesty International Deutschland",
+      "shortName": "Amnesty",
       "cause": "rights",
       "description": "Documents human rights abuses and campaigns against injustice and persecution.",
       "about": "Amnesty International Deutschland is part of a worldwide human rights movement. Researchers gather information from people affected by abuses, lawyers, and other sources, then document their findings in public reports. Amnesty uses that evidence to press governments and institutions to act, including through letter-writing campaigns and urgent appeals for people at immediate risk.",

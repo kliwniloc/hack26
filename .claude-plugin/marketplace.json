@@ -1,0 +1,20 @@
+{
+  "name": "attention-is-all-they-need",
+  "owner": {
+    "name": "Attention Is All They Need"
+  },
+  "metadata": {
+    "description": "Turn your AI token usage into small donations to a charity you choose.",
+    "version": "0.4.0"
+  },
+  "plugins": [
+    {
+      "name": "attention",
+      "source": "./plugins/attention",
+      "description": "Counts your Claude Code tokens on your machine and turns them into a donation that you pay with one QR scan in your banking app.",
+      "version": "0.4.0",
+      "category": "productivity",
+      "keywords": ["donation", "charity", "tokens", "statusline", "girocode"]
+    }
+  ]
+}

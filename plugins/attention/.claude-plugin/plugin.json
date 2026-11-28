@@ -1,0 +1,18 @@
+{
+  "name": "attention",
+  "displayName": "Attention Is All They Need",
+  "version": "0.4.0",
+  "description": "Counts your Claude Code tokens on your machine and turns them into a donation that you pay with one QR scan in your banking app. No server, no account.",
+  "homepage": "https://home.cit.tum.de/~wilk/hack26/",
+  "author": {
+    "name": "Attention Is All They Need"
+  },
+  "license": "MIT",
+  "keywords": [
+    "donation",
+    "charity",
+    "tokens",
+    "statusline",
+    "girocode"
+  ]
+}
