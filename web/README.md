@@ -24,9 +24,11 @@ The command builds for `/~wilk/hack26/` and syncs only the build output to `wilk
 
 The public site is `https://home.cit.tum.de/~wilk/hack26/`. The build includes directory indexes for the docs, install page, and each donation route, so direct URLs such as `/~wilk/hack26/docs/`, `/~wilk/hack26/install/`, and `/~wilk/hack26/donate/nabu/?amount=12.50` work on a static host without server rewrites.
 
-## Claude Code install preview
+## Claude Code installation
 
-**Docs** opens `/docs/`, a guide written directly in `src/DocsPage.svelte`. The landing page’s **Install** links open `/install/`, where visitors can copy the setup prompt into Claude Code. The plugin is not included in this repository yet. The prompt checks the project repository for a published Claude Code marketplace and plugin before asking for approval. Once the package is published, update the page’s preview notice and confirm the prompt against the published entry.
+**Install** (`/install/`) offers a copyable setup prompt and a manual path through Claude Code’s plugin manager. Both use the marketplace on the default branch of `kliwniloc/hack26`. The prompt asks users to review the package and approve registration and installation. **Docs** (`/docs/`) covers setup, donations, and how to manage or remove the plugin.
+
+If the marketplace source changes, update the prompt and terminal instructions in `src/InstallPage.svelte` together.
 
 ## Charity catalog API
 

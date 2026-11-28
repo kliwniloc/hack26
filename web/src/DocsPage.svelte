@@ -72,17 +72,18 @@
     </aside>
 
     <article class="docs-body" aria-label="Using the Attention plugin">
-      <p class="callout"><strong>Plugin preview.</strong> Attention isn’t published as a Claude Code plugin yet. You can preview the install prompt and try the giving tools on the website today. The reminder workflow below describes what’s planned.</p>
+      <p class="callout">You can use the giving tools on this site without installing the plugin.</p>
 
       <section id="getting-started" aria-labelledby="start-title">
         <h2 id="start-title">Getting started</h2>
-        <p>You’ll need Claude Code running locally. When the plugin is published, install it from the project’s Claude Code marketplace:</p>
+        <p>You’ll need Claude Code running locally and access to the project’s GitHub repository:</p>
         <ol>
           <li>Open <a href={`${siteBase}install/`}>Install</a> and select <strong>Copy prompt</strong>.</li>
           <li>Paste it into a Claude Code session as a regular message. Claude Code should check the project’s repository for the plugin package.</li>
           <li>Review the source, the proposed commands, and anything the plugin adds, such as hooks. Approve the installation only if you want it enabled for your user account.</li>
           <li>Open <code>/plugin</code> and check the <strong>Installed</strong> tab. If Claude Code says a reload is needed, follow its instructions or start a new session.</li>
         </ol>
+        <p>Prefer to install it yourself? Follow the <a href={`${siteBase}install/#manual-install`}>terminal instructions</a>.</p>
       </section>
 
       <section id="using-attention" aria-labelledby="usage-title">
@@ -108,7 +109,7 @@
       <section id="troubleshooting" aria-labelledby="help-title">
         <h2 id="help-title">Troubleshooting</h2>
         <h3>Claude Code can’t find the plugin</h3>
-        <p>During the preview, that’s expected. The setup prompt asks Claude Code to stop if it can’t verify the package. Don’t substitute a similarly named plugin.</p>
+        <p>Check that you can access <code>kliwniloc/hack26</code> on GitHub and that the registered marketplace points to the repository’s default branch. If you can’t verify the source and package, don’t substitute a similarly named plugin.</p>
         <h3>Manage or remove it after installing</h3>
         <p>Use the <strong>Installed</strong> tab in <code>/plugin</code> to review the plugin and its scope, or to disable or uninstall it. See <a href="https://code.claude.com/docs/en/plugins/install">Claude Code’s plugin guide</a> for more help.</p>
       </section>

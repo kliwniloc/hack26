@@ -4,16 +4,20 @@
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
 
+  const siteBase = import.meta.env.BASE_URL;
+  const repository = 'kliwniloc/hack26';
+  const repositoryUrl = `https://github.com/${repository}`;
+  const marketplaceAdd = `claude plugin marketplace add ${repository}`;
   const prompt = `Help me install “Attention is all They need”, a donation reminder for Claude Code.
 
-Use only the project's GitHub repository, https://github.com/kliwniloc/hack26. Check whether it publishes a Claude Code marketplace (.claude-plugin/marketplace.json) that lists the Attention plugin. If you can't verify that entry and its package in the repo, stop and tell me the plugin isn't available to install. Don't create a replacement or install a similarly named plugin.
+Use only the default branch of ${repositoryUrl}. Read .claude-plugin/marketplace.json and inspect the listed Attention package before installing anything. If you can't verify the marketplace entry and package, stop and explain why. Don't substitute another plugin.
 
-If the package is available, show me the source, what it adds (including any hooks), and the exact commands. Ask me to confirm before making changes. Once I approve, use Claude Code's plugin manager:
-  claude plugin marketplace add kliwniloc/hack26
+Show me the source, the plugin's skills and hooks (including what the hooks run), and the exact commands. Get my approval before registering the marketplace or installing. Use only Claude Code's plugin manager:
+  ${marketplaceAdd}
   claude plugin install <plugin>@<marketplace> --scope user
-Replace the placeholders with the names from the manifest. Skip adding the marketplace if that same source is already registered. Don't bypass permission prompts or use third-party install scripts.
+Use the exact names from the manifest, not placeholders. Skip registration if the same default-branch marketplace is already registered. If the marketplace name is registered to a different source or branch, stop and explain the conflict. Don't bypass permissions or run third-party install scripts.
 
-Verify the installation with claude plugin list. Tell me if I need /reload-plugins or a new session. If you can't run the commands, give them to me to run instead.`;
+Check the result with claude plugin list and tell me how to reload or start a new session. If you can't run the commands, give them to me to run instead.`;
 
   let promptText = $state();
   let copyStatus = $state('');
@@ -61,7 +65,7 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
       <p class="eyebrow kicker">THE WORKSHOP <span aria-hidden="true">/</span> CLAUDE CODE</p>
       <h1 id="install-title">Install with <em>a prompt.</em></h1>
       <p class="lead">Paste the prompt into Claude Code and ask it to walk you through adding Attention, a small reminder to give back as you build.</p>
-      <p class="notice"><strong>Preview · Plugin not published yet.</strong> The prompt checks for the official package before installing anything.</p>
+      <p class="notice"><strong>Before you start:</strong> You’ll need Claude Code and access to the <a class="docs-link" href={repositoryUrl}>project’s GitHub repository</a>.</p>
     </section>
 
     <section class="setup" aria-labelledby="setup-title">
@@ -70,9 +74,9 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
         <ol>
           <li><strong>Copy the prompt.</strong> It names the project source and asks Claude Code to check what the plugin adds.</li>
           <li><strong>Paste it into Claude Code.</strong> Start a session in your terminal and send it as a normal message.</li>
-          <li><strong>Review before installing.</strong> If the package is available, Claude Code should show you the commands and wait for your approval.</li>
+          <li><strong>Review before installing.</strong> Claude Code should show you the source, any hooks it runs, and the exact commands, then wait for your approval.</li>
         </ol>
-        <a class="docs-link" href="https://code.claude.com/docs/en/plugins/install">Claude Code’s plugin guide <span aria-hidden="true">↗</span></a>
+        <a class="docs-link" href={`${siteBase}docs/#getting-started`}>Read the Attention docs <span aria-hidden="true">→</span></a>
       </div>
       <div class="prompt-card">
         <div class="prompt-bar">
@@ -83,6 +87,19 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
         <p class="copy-status" role="status">{copyStatus}</p>
       </div>
     </section>
+
+    <details class="manual" id="manual-install">
+      <summary>Install from the terminal instead</summary>
+      <ol>
+        <li>Review the Attention package and its hooks in the <a class="docs-link" href={repositoryUrl}>project repository</a>. If you can’t verify the package, stop here.</li>
+        <li>Add the marketplace to Claude Code from your shell:
+          <pre><code>{marketplaceAdd}</code></pre>
+        </li>
+        <li>In a Claude Code session, open <code>/plugin</code> and find the Attention entry from that marketplace in <strong>Discover</strong>. Install it at <strong>user</strong> scope. If the verified entry isn’t listed, don’t choose a similarly named plugin.</li>
+        <li>Check the <strong>Installed</strong> tab. Follow Claude Code’s reload instructions, or start a new session.</li>
+      </ol>
+      <a class="docs-link" href="https://code.claude.com/docs/en/plugins/install">Claude Code’s plugin guide <span aria-hidden="true">↗</span></a>
+    </details>
   </div>
 </main>
 
@@ -116,6 +133,11 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
   .prompt-bar .button { min-height: 40px; padding: 8px 12px; box-shadow: none; }
   pre { margin: 0; padding: 16px clamp(12px, 3vw, 20px) 8px; font: 13px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
   .copy-status { min-height: 1.4em; margin: 4px clamp(12px, 3vw, 20px) 12px; color: var(--leaf); font-size: 13px; }
+  .manual { margin-top: 32px; padding: 14px clamp(12px, 3vw, 20px); border: 1px solid var(--line); background: var(--preview-surface); }
+  .manual summary { color: var(--leaf); font-weight: 700; cursor: pointer; }
+  .manual pre { margin-top: 8px; padding: 10px 12px; background: var(--surface-tint); }
+  .notice a { font-size: inherit; }
+  .manual code { font-family: var(--mono); overflow-wrap: anywhere; }
   @media (max-width: 760px) {
     .intro { max-width: 490px; }
     .setup { grid-template-columns: minmax(0, 1fr); }
