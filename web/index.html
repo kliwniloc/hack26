@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f4e8" />
+    <script>
+      // Resolve the palette before the page paints, including on a reload.
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('attention-theme'); } catch {}
+      document.documentElement.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+    </script>
+    <meta name="description" content="Turn a little of your AI coding spend into a regular habit of giving. You set the percentage; Attention reminds you. You always make the donation yourself." />
+    <link rel="icon" href="/tree.svg" type="image/svg+xml" />
+    <title>Attention is all They need.</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

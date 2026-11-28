@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+  --paper: #f6f4e8;
+  --paper-alt: #e7eddb;
+  --ink: #1c3023;
+  --muted: #495d4c;
+  --leaf: #315d3e;
+  --tree-highlight: #729363;
+  --tree-trunk: #876541;
+  --surface: #fcfaef;
+  --surface-subtle: #f0f3e5;
+  --surface-tint: #e6edd7;
+  --surface-active: #dfebcf;
+  --line: #cbd5bb;
+  --line-strong: #829775;
+  --line-soft: #dde4d1;
+  --panel-shadow: #d5dfc6;
+  --solid: #315537;
+  --solid-ink: #f5f9e9;
+  --solid-hover: #253f2b;
+  --invalid: #993f28;
+  --pattern: #3f60331c;
+  --chrome: #f6f4e8;
+  --preview-surface: #f8faee;
+
+  --hero-art: url('/clearing-day.png');
+  --hero-sky: #b4d6d7;
+  --hero-ink: #142c1d;
+  --hero-accent: #275a35;
+  --hero-muted: #244231;
+  --hero-overlay: radial-gradient(ellipse 43% 36% at 50% 44%, #f9f3df80, #f9f3df42 62%, transparent), linear-gradient(0deg, #f6f4e8 0 48px, #f6f4e800 110px);
+  --hero-text-shadow: #fff8de9c;
+  --hero-outline: #678252;
+  --hero-secondary: #f7f7e5ca;
+  --hero-secondary-hover: #fcfaed;
+  --hero-footer-line: #56744a6b;
+  --hero-button-shadow: #1c35259c;
+  --hero-particle: #fff3c8;
+  --hero-particle-glow: #faefc2a6;
+  --hero-ripple: #e8f9e8;
+  --hero-smoke: #e8f0db;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #122720;
+  --paper-alt: #162e25;
+  --ink: #ebf4e4;
+  --muted: #bbcdb8;
+  --leaf: #b8e69c;
+  --tree-highlight: #e3f6c9;
+  --tree-trunk: #d4b482;
+  --surface: #1a3329;
+  --surface-subtle: #203a2e;
+  --surface-tint: #2a4838;
+  --surface-active: #2d4d3b;
+  --line: #3f5a4b;
+  --line-strong: #789681;
+  --line-soft: #344e40;
+  --panel-shadow: #0d2018;
+  --solid: #c0eb9e;
+  --solid-ink: #15291b;
+  --solid-hover: #dbf7c0;
+  --invalid: #eea496;
+  --pattern: #b7df9d18;
+  --chrome: #0e1b14;
+  --preview-surface: #10231b;
+
+  --hero-art: url('/clearing.png');
+  --hero-sky: #142e29;
+  --hero-ink: #f4f2e7;
+  --hero-accent: #c9ef9d;
+  --hero-muted: #e1e6d3;
+  --hero-overlay: radial-gradient(ellipse 58% 55% at 50% 40%, #081b17bd, #081b1748 64%, transparent), linear-gradient(0deg, #091b17e8, transparent 23%, transparent 86%, #091b1752);
+  --hero-text-shadow: #0a170f84;
+  --hero-outline: #8da27e;
+  --hero-secondary: #14251dcc;
+  --hero-secondary-hover: #293e2a;
+  --hero-footer-line: #a0be7f40;
+  --hero-button-shadow: #07180c;
+  --hero-particle: #f8e59f;
+  --hero-particle-glow: #e6cf82;
+  --hero-ripple: #d4eaa2;
+  --hero-smoke: #a1bba0;
+}
