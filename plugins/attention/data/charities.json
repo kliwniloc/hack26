@@ -1,36 +1,378 @@
 {
-  "verifiedOn": "2026-11-28",
-  "note": "Account data copied from each charity's own website or publications. Check again before each release.",
+  "schemaVersion": 1,
+  "causes": {
+    "aid": "Humanitarian aid",
+    "health": "Health & research",
+    "welfare": "Social welfare",
+    "nature": "Environment & animals",
+    "rights": "Human rights"
+  },
   "charities": [
     {
       "id": "msf",
       "name": "Ärzte ohne Grenzen",
-      "short": "MSF",
-      "topic": "Medical emergency aid",
-      "holder": "Ärzte ohne Grenzen e.V.",
-      "iban": "DE72370205000009709700",
-      "bic": "BFSWDE33XXX",
-      "source": "https://www.aerzte-ohne-grenzen.de/spenden"
-    },
-    {
-      "id": "unicef",
-      "name": "UNICEF Deutschland",
-      "short": "UNICEF",
-      "topic": "Children's rights and child aid",
-      "holder": "Deutsches Komitee für UNICEF e.V.",
-      "iban": "DE57370205000000300000",
-      "bic": "BFSWDE33XXX",
-      "source": "https://www.unicef.de/"
+      "shortName": "MSF",
+      "cause": "aid",
+      "description": "Emergency medical care in conflict zones, disaster areas, and epidemics.",
+      "about": "The German section of Médecins Sans Frontières (Doctors Without Borders) is part of an international movement that provides medical care based on need. Its teams work where health services are overwhelmed or out of reach, including during wars, natural disasters, and disease outbreaks. They treat patients directly and help contain epidemics.",
+      "website": "https://www.aerzte-ohne-grenzen.de/",
+      "donation": {
+        "recipient": "Ärzte ohne Grenzen e.V.",
+        "iban": "DE72370205000009709700",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.aerzte-ohne-grenzen.de/spenden"
+      }
     },
     {
       "id": "welthungerhilfe",
       "name": "Welthungerhilfe",
-      "short": "WHH",
-      "topic": "Fight against hunger",
-      "holder": "Deutsche Welthungerhilfe e.V.",
-      "iban": "DE15370501980000001115",
-      "bic": "COLSDE33",
-      "source": "https://www.welthungerhilfe.org/regular-donation"
+      "shortName": "WHH",
+      "cause": "aid",
+      "description": "Hunger relief, clean water, sustainable agriculture, and long-term development.",
+      "about": "Welthungerhilfe works to reduce hunger and poverty by making it easier for people to access enough nutritious food over the long term. Its projects support farming practices that can withstand difficult conditions and improve access to safe water and sanitation. It also provides emergency aid when crises threaten those basics.",
+      "website": "https://www.welthungerhilfe.de/ueber-uns/vision",
+      "donation": {
+        "recipient": "Deutsche Welthungerhilfe e. V.",
+        "iban": "DE15370501980000001115",
+        "bic": "COLSDE33",
+        "bank": "Sparkasse KölnBonn",
+        "reference": "Welt ohne Hunger",
+        "source": "https://www.welthungerhilfe.de/spenden/spenden-per-ueberweisung"
+      }
+    },
+    {
+      "id": "unicef",
+      "name": "UNICEF Deutschland",
+      "shortName": "UNICEF",
+      "cause": "aid",
+      "description": "Healthcare, education, and emergency support for children worldwide.",
+      "about": "UNICEF is the United Nations Children’s Fund. It works with governments and other partners so children can access basic care, attend school, and be protected from violence, including during wars and disasters. UNICEF Deutschland supports that work and advocates for children’s rights in Germany, using the UN Convention on the Rights of the Child as its guide.",
+      "website": "https://www.unicef.de/informieren/ueber-uns/unicef-einfach-erklaert",
+      "donation": {
+        "recipient": "Deutsches Komitee für UNICEF e.V.",
+        "iban": "DE57370205000000300000",
+        "bic": "BFSWDE33",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.unicef.de/spenden/spendenservice/haeufig-gestellte-fragen"
+      }
+    },
+    {
+      "id": "save-the-children",
+      "name": "Save the Children Deutschland",
+      "shortName": "Save the Children",
+      "cause": "aid",
+      "description": "Education, healthcare, and protection for children affected by poverty and crises.",
+      "about": "Save the Children is an independent child-rights organization working with children and families in Germany and internationally. Its work includes helping children continue learning, get healthcare, and stay safe when crises interrupt everyday life. It also works to prevent abuse and exploitation and to make sure children can have a say in decisions that affect them.",
+      "website": "https://www.savethechildren.de/informieren/ueber-uns/",
+      "donation": {
+        "recipient": "Save the Children Deutschland e. V.",
+        "iban": "DE96370205000003292912",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.savethechildren.de/neue-iban/"
+      }
+    },
+    {
+      "id": "aktion-deutschland-hilft",
+      "name": "Aktion Deutschland Hilft",
+      "shortName": "ADH",
+      "cause": "aid",
+      "description": "An alliance coordinating emergency relief after disasters and conflict.",
+      "about": "Aktion Deutschland Hilft is an alliance of German relief organizations rather than a single field organization. When a major disaster or humanitarian crisis strikes, its members coordinate with local partners to provide essentials such as food, drinking water, and medical care. The alliance also supports disaster preparedness to help communities reduce risks before emergencies.",
+      "website": "https://www.aktion-deutschland-hilft.de/de/wir-ueber-uns/der-einsatzfall/",
+      "donation": {
+        "recipient": "Aktion Deutschland Hilft e.V.",
+        "iban": "DE62370205000000102030",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.aktion-deutschland-hilft.de/de/spendeninfos/spendenkonto-telefon/"
+      }
+    },
+    {
+      "id": "krebshilfe",
+      "name": "Deutsche Krebshilfe",
+      "shortName": "Krebshilfe",
+      "cause": "health",
+      "description": "Cancer research, prevention, early detection, and support for patients and families.",
+      "about": "Deutsche Krebshilfe funds research into how cancer develops and how it can be detected and treated, including work on childhood cancers. Alongside funding research, it publishes information on prevention and early detection and provides advice and support to people coping with a cancer diagnosis or hardship linked to their illness.",
+      "website": "https://www.krebshilfe.de/informieren/ueber-uns/deutsche-krebshilfe/",
+      "donation": {
+        "recipient": "Stiftung Deutsche Krebshilfe",
+        "iban": "DE65370502990000919191",
+        "bic": "COKSDE33XXX",
+        "bank": "Kreissparkasse Köln",
+        "reference": "Spende",
+        "source": "https://www.krebshilfe.de/spenden-aktiv-werden/spenderservice/spendenkonto/"
+      }
+    },
+    {
+      "id": "dkms",
+      "name": "DKMS",
+      "cause": "health",
+      "description": "Stem cell donor registration and research to fight blood cancer.",
+      "about": "DKMS registers potential blood stem cell donors to help people with blood cancers find a compatible match. That matters because some patients need a transplant from a donor to have a chance of recovery. DKMS also studies how to improve matching and transplant outcomes, and supports research into treatment and complications.",
+      "website": "https://www.dkms.de/informieren/ueber-die-dkms",
+      "donation": {
+        "recipient": "DKMS Donor Center gGmbH",
+        "iban": "DE64641500200000255556",
+        "bic": "SOLADES1TUB",
+        "bank": "Kreissparkasse Tübingen",
+        "reference": "Spende",
+        "source": "https://www.dkms.de/aktiv-werden/geld-spenden"
+      }
+    },
+    {
+      "id": "depressionshilfe",
+      "name": "Stiftung Deutsche Depressionshilfe und Suizidprävention",
+      "shortName": "Depressionshilfe",
+      "cause": "health",
+      "description": "Depression research, suicide prevention, and mental health education.",
+      "about": "The foundation works to improve depression care and prevent suicide in Germany. It conducts research, including the Deutschland-Barometer survey on how people understand and experience depression. It also helps people and their families find information and support through resources such as its depression information line, moderated forums, and an online self-management program.",
+      "website": "https://www.deutsche-depressionshilfe.de/ueber-uns/wofuer-wir-stehen",
+      "donation": {
+        "recipient": "Stiftung Deutsche Depressionshilfe und Suizidprävention",
+        "iban": "DE37370205000003474200",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.deutsche-depressionshilfe.de/spenden/spenden"
+      }
+    },
+    {
+      "id": "tafel",
+      "name": "Tafel Deutschland",
+      "shortName": "Tafel",
+      "cause": "welfare",
+      "description": "Rescues surplus food and shares it with people experiencing poverty.",
+      "about": "Tafel Deutschland is the umbrella organization for local Tafeln, where volunteers collect surplus food that is still good to eat and distribute it to people on low incomes. The national organization supports the local groups and represents their interests. Some local Tafeln also offer warm meals, tutoring, or a place to meet other people.",
+      "website": "https://www.tafel.de/ueber-uns/",
+      "donation": {
+        "recipient": "Tafel Deutschland e.V.",
+        "iban": "DE67370205000001118500",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.tafel.de/spenden/"
+      }
+    },
+    {
+      "id": "stadtmission",
+      "name": "Berliner Stadtmission",
+      "shortName": "Stadtmission",
+      "cause": "welfare",
+      "description": "Shelter, meals, medical assistance, and support for people without housing.",
+      "about": "Berliner Stadtmission runs practical services for people experiencing homelessness in Berlin. Its winter shelters offer a bed, a hot meal, and access to medical help, while cold-weather buses and a mobile clinic reach people who cannot get to a shelter. Day services provide things like showers, laundry, and social advice.",
+      "website": "https://www.berliner-stadtmission.de/angebote/armut-und-wohnungslosigkeit",
+      "donation": {
+        "recipient": "Verein für Berliner Stadtmission",
+        "iban": "DE67370205000003155500",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.berliner-stadtmission.de/spenden/online-spenden"
+      }
+    },
+    {
+      "id": "wwf",
+      "name": "WWF Deutschland",
+      "cause": "nature",
+      "description": "Protects threatened species and habitats and works on climate and conservation.",
+      "about": "WWF Deutschland is part of an international conservation network that works to preserve wild species by protecting the habitats they depend on. Its work includes establishing protected areas and promoting ways to use natural resources without degrading them. It also campaigns to reduce pollution and wasteful consumption that put pressure on ecosystems.",
+      "website": "https://www.wwf.de/ueber-uns/",
+      "donation": {
+        "recipient": "WWF Deutschland",
+        "iban": "DE06550205000222222222",
+        "bic": "BFSWDE33MNZ",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://www.wwf.de/spenden-helfen"
+      }
+    },
+    {
+      "id": "nabu",
+      "name": "NABU – Naturschutzbund Deutschland",
+      "cause": "nature",
+      "description": "Protects biodiversity, birds, wetlands, and other ecosystems.",
+      "about": "NABU combines conservation advocacy with hands-on work by local volunteers. In Germany, volunteers help look after nature reserves and habitats used by birds, other wildlife, and plants. The association also pushes for more sustainable farming, forestry, and water management, and works with partners on conservation projects outside Germany.",
+      "website": "https://en.nabu.de/en/about-us",
+      "donation": {
+        "recipient": "NABU e.V.",
+        "iban": "DE65370205000008051805",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Naturschutz",
+        "source": "https://www.nabu.de/spenden-und-mitglied-werden/spenden/faq/fragen-zu-ihrer-spende"
+      }
+    },
+    {
+      "id": "tierschutzbund",
+      "name": "Deutscher Tierschutzbund",
+      "shortName": "Tierschutzbund",
+      "cause": "nature",
+      "description": "Supports animal shelters and advocates for stronger animal welfare.",
+      "about": "Deutscher Tierschutzbund is the umbrella organization for animal shelters and animal welfare groups in Germany. It supports its member shelters with food, equipment, and emergency aid, and runs its own facilities for animals in need. It also uses public campaigns and advice to bring attention to animal welfare issues beyond the shelters.",
+      "website": "https://www.tierschutzbund.de/",
+      "donation": {
+        "recipient": "Deutscher Tierschutzbund e.V.",
+        "iban": "DE88370501980000040444",
+        "bic": "COLSDE33",
+        "bank": "Sparkasse KölnBonn",
+        "reference": "Spende",
+        "source": "https://www.tierschutzbund.de/helfen/service/faqs/"
+      }
+    },
+    {
+      "id": "bund",
+      "name": "BUND – Bund für Umwelt und Naturschutz Deutschland",
+      "cause": "nature",
+      "description": "Local habitat conservation and national advocacy on climate, farming, and biodiversity.",
+      "about": "BUND brings together local volunteer groups and a national environmental association. Local groups look after conservation areas and run public campaigns. At the national level, BUND advocates for policies that protect biodiversity and change how Germany farms, travels, and uses energy.",
+      "website": "https://www.bund.net/ueber-uns/",
+      "donation": {
+        "recipient": "BUND e.V.",
+        "iban": "DE43430609678016084700",
+        "bic": "GENODEM1GLS",
+        "bank": "GLS Gemeinschaftsbank eG",
+        "reference": "Spende",
+        "source": "https://spenden.bund.net/"
+      }
+    },
+    {
+      "id": "deutsche-umwelthilfe",
+      "name": "Deutsche Umwelthilfe",
+      "shortName": "DUH",
+      "cause": "nature",
+      "description": "Research, public advocacy, and legal action on environmental and consumer protection.",
+      "about": "Deutsche Umwelthilfe investigates environmental problems and pushes for existing rules to be enforced. It uses research, public campaigns, and legal action on issues such as air pollution from traffic. Its work also covers consumer protection, waste prevention, and reuse.",
+      "website": "https://www.duh.de/ueber-uns/",
+      "donation": {
+        "recipient": "Deutsche Umwelthilfe",
+        "iban": "DE45370205000008190002",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank Köln",
+        "reference": "Spende",
+        "source": "https://www.duh.de/spenden/"
+      }
+    },
+    {
+      "id": "greenpeace",
+      "name": "Greenpeace Deutschland",
+      "cause": "nature",
+      "description": "Environmental campaigns and nonviolent action for climate, forests, and oceans.",
+      "about": "Greenpeace Deutschland is part of the international Greenpeace network. It investigates environmental harm and draws public attention to it through reports, campaigns, and nonviolent direct action. Its work includes campaigning for a move away from fossil fuels and for stronger protection of forests and oceans.",
+      "website": "https://www.greenpeace.de/ueber-uns",
+      "donation": {
+        "recipient": "Greenpeace e.V.",
+        "iban": "DE49430609670000033401",
+        "bic": "GENODEM1GLS",
+        "bank": "GLS Gemeinschaftsbank eG",
+        "reference": "Spende",
+        "source": "https://www.greenpeace.de/spenden"
+      }
+    },
+    {
+      "id": "bergwaldprojekt",
+      "name": "Bergwaldprojekt",
+      "cause": "nature",
+      "description": "Volunteer restoration and conservation work in Germany’s forests, bogs, and open habitats.",
+      "about": "Bergwaldprojekt organizes volunteer work in mountain forests, peatlands, and open landscapes across Germany. The work varies by site, from tending forests to restoring bog habitats. Participants learn why these ecosystems matter while doing practical conservation work.",
+      "website": "https://www.bergwaldprojekt.de/ueber-uns",
+      "donation": {
+        "recipient": "Bergwaldprojekt e.V.",
+        "iban": "DE87430609678022916200",
+        "bic": "GENODEM1GLS",
+        "bank": "GLS Gemeinschaftsbank eG",
+        "reference": "Spende",
+        "source": "https://www.bergwaldprojekt.de/foerdern/private-spende"
+      }
+    },
+    {
+      "id": "euronatur",
+      "name": "EuroNatur",
+      "cause": "nature",
+      "description": "Cross-border conservation for Europe’s wildlife and habitats.",
+      "about": "EuroNatur works with partners across national borders to protect habitats and the species that depend on them. Its projects include protecting old-growth forests in southeastern Europe and tackling habitat loss and poaching along migratory bird routes.",
+      "website": "https://www.euronatur.org/unsere-themen",
+      "donation": {
+        "recipient": "EuroNatur Stiftung",
+        "iban": "DE53370205000008182001",
+        "bic": "BFSWDE33XXX",
+        "bank": "Bank für Sozialwirtschaft, Köln",
+        "reference": "Spende",
+        "source": "https://www.euronatur.org/spenden-und-helfen/haeufige-fragen-zur-spende"
+      }
+    },
+    {
+      "id": "deutsche-wildtier-stiftung",
+      "name": "Deutsche Wildtier Stiftung",
+      "shortName": "Wildtier Stiftung",
+      "cause": "nature",
+      "description": "Research and practical conservation for wild animals and their habitats.",
+      "about": "Deutsche Wildtier Stiftung supports research into wild animals and works to protect the places they live. Its projects include studying bats and developing wildlife-friendly ways to manage farmland and forests. It also publishes species profiles and runs nature education programs.",
+      "website": "https://www.deutschewildtierstiftung.de/",
+      "donation": {
+        "recipient": "Deutsche Wildtier Stiftung",
+        "iban": "DE46370205000008464300",
+        "bic": "BFSWDE33XXX",
+        "bank": "Bank für Sozialwirtschaft",
+        "reference": "Spende",
+        "source": "https://www.deutschewildtierstiftung.de/spenden"
+      }
+    },
+    {
+      "id": "one-earth-one-ocean",
+      "name": "One Earth – One Ocean",
+      "shortName": "OEOO",
+      "cause": "nature",
+      "description": "Collects plastic litter from waterways and recovers lost fishing gear.",
+      "about": "One Earth – One Ocean works to remove litter from rivers, coastal waters, and seas. It uses collection vessels suited to different waterways and runs cleanup projects with local partners. In the Baltic Sea it also helps recover lost fishing nets, which can keep trapping wildlife after they are abandoned.",
+      "website": "https://oneearth-oneocean.com/en/the-solution/the-maritime-disposal/",
+      "donation": {
+        "recipient": "One Earth – One Ocean e.V.",
+        "iban": "DE47701633700004110870",
+        "bic": "GENODEF1FFB",
+        "bank": "Volksbank Raiffeisenbank Fürstenfeldbruck",
+        "reference": "Spende",
+        "source": "https://oneearth-oneocean.com/en/i-want-to-help/"
+      }
+    },
+    {
+      "id": "amnesty",
+      "name": "Amnesty International Deutschland",
+      "shortName": "Amnesty",
+      "cause": "rights",
+      "description": "Documents human rights abuses and campaigns against injustice and persecution.",
+      "about": "Amnesty International Deutschland is part of a worldwide human rights movement. Researchers gather information from people affected by abuses, lawyers, and other sources, then document their findings in public reports. Amnesty uses that evidence to press governments and institutions to act, including through letter-writing campaigns and urgent appeals for people at immediate risk.",
+      "website": "https://www.amnesty.de/amnesty/wie-wir-arbeiten",
+      "donation": {
+        "recipient": "Amnesty International Deutschland e.V.",
+        "iban": "DE23370205000008090100",
+        "bic": "BFSWDE33XXX",
+        "bank": "SozialBank",
+        "reference": "Spende",
+        "source": "https://helfen.amnesty.de/spendenservice/"
+      }
+    },
+    {
+      "id": "sea-watch",
+      "name": "Sea-Watch",
+      "cause": "rights",
+      "description": "Civilian search and rescue for people in distress in the Mediterranean.",
+      "about": "Sea-Watch is a civilian sea-rescue organization working in the Mediterranean. Its ships search for and assist people in distress at sea. Its crews also use observation aircraft to document what happens along migration routes. Alongside rescue and monitoring, Sea-Watch campaigns for governments and European institutions to provide effective rescue operations.",
+      "website": "https://sea-watch.org/en/about/",
+      "donation": {
+        "recipient": "Sea-Watch e.V.",
+        "iban": "DE63430609671239769003",
+        "bic": "GENODEM1GLS",
+        "bank": "GLS Gemeinschaftsbank",
+        "reference": "Spende",
+        "source": "https://sea-watch.org/spenden/"
+      }
     }
   ]
 }

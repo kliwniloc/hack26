@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { create } from 'qrcode';
-import catalog from '../public/data/charities.json' with { type: 'json' };
+import catalog from '../../plugins/attention/data/charities.json' with { type: 'json' };
 import { charityIdFromPath, donationHref, epcPayload, parseDonationAmount } from '../src/donation.js';
 
 const parse = query => parseDonationAmount(new URLSearchParams(query));
