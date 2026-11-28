@@ -2,18 +2,24 @@
   import InstallWorkshop from './InstallWorkshop.svelte';
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
+  import Wordmark from './Wordmark.svelte';
 
   const siteBase = import.meta.env.BASE_URL;
-  const prompt = `Help me install “Attention is all They need”, a donation reminder for Claude Code.
+  const repository = 'kliwniloc/hack26';
+  const repositoryUrl = `https://github.com/${repository}`;
+  const marketplaceAdd = `claude plugin marketplace add ${repository}`;
+  const pluginInstall = 'claude plugin install attention@attention-is-all-they-need --scope user';
+  const terminalCommands = `${marketplaceAdd}\n${pluginInstall}`;
+  const prompt = `Help me install “Attention is all They need”, the Claude Code donation reminder plugin.
 
-Use only the project's GitHub repository, https://github.com/kliwniloc/hack26. Check whether it publishes a Claude Code marketplace (.claude-plugin/marketplace.json) that lists the Attention plugin. If you can't verify that entry and its package in the repo, stop and tell me the plugin isn't available to install. Don't create a replacement or install a similarly named plugin.
+Use only the default branch of ${repositoryUrl}. Check that Node.js 18 or newer is on my PATH. Read .claude-plugin/marketplace.json and verify that attention@attention-is-all-they-need points to ./plugins/attention. If you can't access or verify the package, stop and explain why. Don't substitute another plugin.
 
-If the package is available, show me the source, what it adds (including any hooks), and the exact commands. Ask me to confirm before making changes. Once I approve, use Claude Code's plugin manager:
-  claude plugin marketplace add kliwniloc/hack26
-  claude plugin install <plugin>@<marketplace> --scope user
-Replace the placeholders with the names from the manifest. Skip adding the marketplace if that same source is already registered. Don't bypass permission prompts or use third-party install scripts.
+Before making changes, show me the package, the commands below, and what the SessionStart, Stop, and SubagentStop hooks do. Explain that /attention:setup can also add a local status line. Wait for my approval to register the marketplace and install:
+${terminalCommands}
 
-Verify the installation with claude plugin list. Tell me if I need /reload-plugins or a new session. If you can't run the commands, give them to me to run instead.`;
+Skip registration if the same source is already registered. If that marketplace name points to a different repo or branch, stop and explain the conflict. Don't bypass permissions or run an install script.
+
+Check with claude plugin list. Tell me to start a new Claude Code session and run /attention:setup. Don't change my giving settings or create a donation request. If you can't run the commands, show me how to run them myself.`;
 
   let promptText = $state();
   let copyStatus = $state('');
@@ -44,7 +50,7 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-inner">
-    <a class="wordmark" href={siteBase} aria-label="Attention home"><img src={`${siteBase}tree.svg`} width="21" height="21" alt="" /><span>attention<span class="brand-dot">.</span></span></a>
+    <Wordmark />
     <div class="header-actions">
       <SiteNav current="install" />
       <ThemeToggle />
@@ -60,8 +66,8 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
     <section class="intro" aria-labelledby="install-title">
       <p class="eyebrow kicker">THE WORKSHOP <span aria-hidden="true">/</span> CLAUDE CODE</p>
       <h1 id="install-title">Install with <em>a prompt.</em></h1>
-      <p class="lead">Paste the prompt into Claude Code and ask it to walk you through adding Attention, a small reminder to give back as you build.</p>
-      <p class="notice"><strong>Preview · Plugin not published yet.</strong> The prompt checks for the official package before installing anything.</p>
+      <p class="lead">Add Attention to Claude Code. It counts tokens locally and grows a pixel tree as you work toward your next donation.</p>
+      <p class="notice"><strong>Before you start:</strong> You’ll need Claude Code, Node.js 18 or later on your PATH, and GitHub credentials with access to the <a class="docs-link" href={repositoryUrl}>private project repository</a>.</p>
     </section>
 
     <section class="setup" aria-labelledby="setup-title">
@@ -70,9 +76,10 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
         <ol>
           <li><strong>Copy the prompt.</strong> It names the project source and asks Claude Code to check what the plugin adds.</li>
           <li><strong>Paste it into Claude Code.</strong> Start a session in your terminal and send it as a normal message.</li>
-          <li><strong>Review before installing.</strong> If the package is available, Claude Code should show you the commands and wait for your approval.</li>
+          <li><strong>Review and approve.</strong> Claude Code should show you the package, hooks, and exact commands before installing.</li>
+          <li><strong>Plant your tree.</strong> Start a new session and run <code>/attention:setup</code> to choose favorites, a rate, and a reminder threshold.</li>
         </ol>
-        <a class="docs-link" href="https://code.claude.com/docs/en/plugins/install">Claude Code’s plugin guide <span aria-hidden="true">↗</span></a>
+        <a class="docs-link" href={`${siteBase}docs/#getting-started`}>Read the Attention docs <span aria-hidden="true">→</span></a>
       </div>
       <div class="prompt-card">
         <div class="prompt-bar">
@@ -82,6 +89,14 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
         <pre aria-labelledby="prompt-title" bind:this={promptText}>{prompt}</pre>
         <p class="copy-status" role="status">{copyStatus}</p>
       </div>
+    </section>
+
+    <section class="manual" id="manual-install" aria-labelledby="manual-title">
+      <h2 id="manual-title">Install from the terminal</h2>
+      <p>Prefer to run the commands yourself? Review the package in <a class="docs-link" href={repositoryUrl}>the project repository</a>, then add the marketplace and install Attention for your user account:</p>
+      <pre><code>{terminalCommands}</code></pre>
+      <p>Start a new Claude Code session so the hooks load, then run <code>/attention:setup</code>. If the marketplace can’t be added, check that Git can clone the repository with your GitHub credentials.</p>
+      <a class="docs-link" href="https://code.claude.com/docs/en/plugins/install">Claude Code’s plugin guide <span aria-hidden="true">↗</span></a>
     </section>
   </div>
 </main>
@@ -116,6 +131,11 @@ Verify the installation with claude plugin list. Tell me if I need /reload-plugi
   .prompt-bar .button { min-height: 40px; padding: 8px 12px; box-shadow: none; }
   pre { margin: 0; padding: 16px clamp(12px, 3vw, 20px) 8px; font: 13px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
   .copy-status { min-height: 1.4em; margin: 4px clamp(12px, 3vw, 20px) 12px; color: var(--leaf); font-size: 13px; }
+  .manual { margin-top: clamp(34px, 6vw, 68px); padding: clamp(14px, 3vw, 24px); scroll-margin-top: 12px; border: 1px solid var(--line); background: var(--preview-surface); }
+  .manual p { max-width: 66ch; margin-block: 12px; color: var(--muted); line-height: 1.55; }
+  .manual pre { padding: 12px; background: var(--surface-tint); }
+  .notice a, .manual p a { font-size: inherit; }
+  .install-content code { font-family: var(--mono); overflow-wrap: anywhere; }
   @media (max-width: 760px) {
     .intro { max-width: 490px; }
     .setup { grid-template-columns: minmax(0, 1fr); }
