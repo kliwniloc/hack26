@@ -62,10 +62,10 @@ fs.writeFileSync(path.join(legacy, 'statusline.mjs'), '// old');
 fs.writeFileSync(path.join(legacy, 'statusline-original.json'), JSON.stringify({ type: 'command', command: 'echo my-line', padding: 1 }));
 fs.mkdirSync(path.dirname(env.ATTENTION_CLAUDE_SETTINGS), { recursive: true });
 fs.writeFileSync(env.ATTENTION_CLAUDE_SETTINGS, JSON.stringify({ model: 'opus', statusLine: { type: 'command', command: `node "${path.join(legacy, 'statusline.mjs')}"`, padding: 1 } }));
-o = run(['setup', '--favorites', 'msf,unicef', '--rate', 'standard', '--threshold', '10', '--since', 'month']);
+o = run(['setup', '--mix', 'msf:60,unicef:40', '--rate', 'standard', '--bucket', '10', '--since', 'month']);
 assert.match(o, /Your tree is planted/);
 assert.match(o, /for Ärzte ohne Grenzen · then UNICEF Deutschland/);
-assert.match(o, /attention v0\.3\.0/);
+assert.match(o, /attention v0\.4\.0/);
 assert.match(o, /below your existing status line/);
 assert.match(o, /Old versions of the attention status line were removed/);
 assert.ok(!fs.existsSync(path.join(legacy, 'statusline.mjs')), 'legacy file removed');
@@ -73,7 +73,8 @@ assert.deepEqual(json('statusline-original.json'), { type: 'command', command: '
 assert.equal(settings().model, 'opus');
 assert.equal(settings().statusLine.padding, 1);
 let ledger = json('ledger.json');
-assert.deepEqual(ledger.pending, { input: 5350, output: 1450, cacheWrite: 1000, cacheRead: 30000 }, 'dedupe + delta + since');
+assert.deepEqual(ledger.counted, { input: 5350, output: 1450, cacheWrite: 1000, cacheRead: 30000 }, 'dedupe + delta + since');
+assert.deepEqual(json('config.json').mix, { msf: 60, unicef: 40 });
 let line = statusline();
 assert.match(line, /^my-line\n/);
 assert.match(line, /attention · €0\.00 \/ €10/);
@@ -83,42 +84,46 @@ ok('setup counts, dedupes, sets up the status line after the existing one');
 // --- exclude a project: recount from scratch ---
 run(['config', 'exclude', 'code/work']);
 run(['setup', '--since', 'month']);
-assert.equal(json('ledger.json').pending.input, 350, 'work project excluded');
+assert.equal(json('ledger.json').counted.input, 350, 'work project excluded');
 ok('excluded projects are not counted');
 
 // --- stop hook: incremental append ---
 fs.appendFileSync(s1, msg('msg_c', U(1000, 0, 0, 0)) + '\n' + '{"type":"assistant","partial');
 stop();
-assert.equal(json('ledger.json').pending.input, 1350);
+assert.equal(json('ledger.json').counted.input, 1350);
 fs.appendFileSync(s1, 'line"}\n');
 stop();
-assert.equal(json('ledger.json').pending.input, 1350);
+assert.equal(json('ledger.json').counted.input, 1350);
 ok('stop hook reads only new complete lines');
 
 // --- pause / resume ---
 run(['pause']);
 fs.appendFileSync(s1, msg('msg_p', U(7777, 0, 0, 0)) + '\n');
 stop();
-assert.equal(json('ledger.json').pending.input, 1350, 'not counted while paused');
+assert.equal(json('ledger.json').counted.input, 1350, 'not counted while paused');
 assert.match(statusline(), /paused/);
 run(['resume']);
 ok('pause and resume');
 
-// --- threshold notice + tree stages in the status line ---
+// --- a full bucket: one warm notice, fruit in the tree ---
 run(['simulate', '--eur', '6']);
 assert.match(statusline(), /▰▰▰▰▰▰▱▱▱▱ 60%/);
 o = run(['simulate', '--eur', '3.99']);
 assert.match(o, /attention · €9\.99 \/ €10/);
-assert.equal(stop(), '', 'below threshold: no notice');
-fs.appendFileSync(s1, msg('msg_d', U(0, 2_000_000, 0, 0)) + '\n'); // 10M units = €0.50
+assert.equal(stop(), '', 'below the bucket: no notice');
+fs.appendFileSync(s1, msg('msg_d', U(0, 2_000_000, 0, 0)) + '\n'); // 10M weighted tokens = €0.50
 o = stop();
-assert.match(JSON.parse(o).systemMessage, /€10\.\d\d for Ärzte ohne Grenzen/);
+assert.equal(JSON.parse(o).systemMessage, "attention: you've filled a €10.00 bucket for Ärzte ohne Grenzen. Donate it whenever you like: /attention:donate");
 assert.equal(stop(), '', 'notice only once');
+const sessionStart = () => run(['hook', 'session-start'], '{}');
+assert.equal(JSON.parse(sessionStart()).systemMessage, 'attention: your €10.00 for Ärzte ohne Grenzen is still waiting. No rush: /attention:donate', 'the next session still reminds after the notice');
+assert.equal(sessionStart(), '', 'a second session that day stays quiet');
 assert.match(statusline(), /ready for Ärzte ohne Grenzen/);
 o = run(['status']);
-assert.match(o, /your tree bears fruit/);
+assert.match(o, /you've filled a €10\.00 bucket for Ärzte ohne Grenzen/);
+assert.ok(!/bears fruit/.test(o), 'no more "your tree bears fruit"');
 assert.match(o, /```\n.*●.*attention · €10\.\d\d ready for Ärzte ohne Grenzen/, 'fruit in the monochrome card');
-ok('threshold notice once, fruit in tree');
+ok('bucket notice once, fruit in tree');
 
 // --- one card: the status command shows the same text rows as the status line ---
 const textOf = (rows) => rows.map((r) => r.slice(9).trim());
@@ -130,64 +135,74 @@ const rawRows = execFileSync(process.execPath, [path.join(env.ATTENTION_HOME, 's
 assert.ok(rawRows.every((r) => r.startsWith('\x1b[0m')), 'status line rows never start with a space (Claude Code trims it)');
 ok('one card renderer for status line and commands, sparkline');
 
-// --- donate (rotate mode) ---
+// --- donate one bucket: the website's page, the charity's reference, no local page ---
 o = run(['donate']);
-assert.match(o, /€10\.\d\d\*\* for \*\*Ärzte ohne Grenzen\*\*/);
+assert.match(o, /\*\*€10\.00\*\* for \*\*Ärzte ohne Grenzen\*\*\./);
+assert.match(o, /\[donation page\]\(https:\/\/home\.cit\.tum\.de\/~wilk\/hack26\/donate\/msf\/\?amount=10\.00\)/);
 assert.match(o, /DE72 3702 0500 0009 7097 00/);
-const html = fs.readFileSync(path.join(env.ATTENTION_HOME, 'donation.html'), 'utf8');
-assert.match(html, /<svg/);
-assert.ok(!html.includes('secret prompt text'));
+assert.match(o, /Reference `Spende`/);
+assert.ok(!fs.existsSync(path.join(env.ATTENTION_HOME, 'donation.html')), 'no local donation page');
+const qrJson = json('qr.json');
+assert.equal(qrJson.reference, 'Spende');
+assert.match(qrJson.parts[0].svg, /<svg/);
 assert.match(statusline(), /on its way/);
+assert.match(run(['donate']), /still open/, 'one open transfer at a time');
 fs.appendFileSync(s1, msg('msg_e', U(2_000_000, 0, 0, 0)) + '\n'); // €0.10 after donate
 stop();
 o = run(['done']);
 assert.match(o, /Thank you/);
-assert.match(o, /Next donation goes to \*\*UNICEF Deutschland\*\*/);
-assert.match(o, /balance €0\.10 of €10\.00/);
-assert.match(o, /\| Ärzte ohne Grenzen e\.V\. \| DE72 3702 0500 0009 7097 00 \| €10\.\d\d \|/);
+assert.match(o, /Recorded \*\*€10\.00\*\* for \*\*Ärzte ohne Grenzen\*\*/);
+assert.match(o, /The next bucket goes to \*\*UNICEF Deutschland\*\* · €0\.59 of €10\.00/, 'the rest carries over');
 assert.equal(json('summary.json').charity, 'UNICEF');
-ok('donate + done, rotation, newer usage kept');
+o = run(['status']);
+assert.match(o, /until this bucket for UNICEF Deutschland is full/);
+ok('donate one bucket via the website, done picks the next charity, the rest carries over');
 
-// --- favorites, split mode with weights, rounding ---
-o = run(['favorites', 'add', 'welthungerhilfe']);
-assert.match(o, /Added \*\*Welthungerhilfe\*\*/);
-o = run(['config', 'mode', 'split', 'weights', '2,1,1', 'round', 'up']);
-assert.match(o, /mode → split/);
-assert.match(o, /weights → 2:1:1/);
-run(['simulate', '--eur', '19.5']);
+// --- several full buckets: one at a time, each to the charity furthest below its share ---
+run(['simulate', '--eur', '40']);
 o = run(['donate']);
-assert.match(o, /€20\.00\*\* for \*\*Ärzte ohne Grenzen\*\* \+ \*\*UNICEF Deutschland\*\* \+ \*\*Welthungerhilfe\*\*/);
-assert.match(o, /rounded up/);
-const pd = json('ledger.json').pendingDonation;
-assert.deepEqual(pd.parts.map((p) => p.amount), [10, 5, 5]);
-assert.equal((fs.readFileSync(path.join(env.ATTENTION_HOME, 'donation.html'), 'utf8').match(/class="card"/g) || []).length, 3);
+assert.match(o, /\*\*€10\.00\*\* for \*\*UNICEF Deutschland\*\*\. 4 buckets are full; the next one goes to Ärzte ohne Grenzen\./);
 run(['done']);
-ok('split mode: weighted parts, one card per transfer, rounding up');
+for (let i = 0; i < 3; i += 1) { run(['donate']); run(['done']); }
+const given = {};
+for (const d of json('ledger.json').donations) given[d.charityId] = (given[d.charityId] || 0) + d.amount;
+assert.deepEqual(given, { msf: 30, unicef: 20 }, 'five buckets split 60/40');
+ok('several buckets: one per transfer, the mix stays on target');
+
+// --- favorites rebalance the mix; config sets it directly ---
+o = run(['favorites', 'add', 'welthungerhilfe']);
+assert.match(o, /added Welthungerhilfe\. Mix: Ärzte ohne Grenzen 40% · UNICEF Deutschland 27% · Welthungerhilfe 33%/);
+o = run(['config', 'mix', 'msf:50,unicef:30,welthungerhilfe:20']);
+assert.match(o, /mix → Ärzte ohne Grenzen 50% · UNICEF Deutschland 30% · Welthungerhilfe 20%/);
+o = run(['favorites', 'remove', 'unicef']);
+assert.match(o, /removed UNICEF Deutschland\. Mix: Ärzte ohne Grenzen 71% · Welthungerhilfe 29%/);
+run(['config', 'mix', 'msf:50,unicef:30,welthungerhilfe:20']);
+ok('favorites rebalance the mix, config mix sets it');
 
 // --- impact and history ---
 o = run(['impact']);
-assert.match(o, /€30\.\d\d given\*\* in 4 transfers/);
-assert.match(o, /```\nÄrzte ohne Grenzen ★ +█+[▏▎▍▌▋▊▉]? +€20\.\d\d +\d+%/, 'bar chart, largest first');
-assert.match(o, /Welthungerhilfe ★ +█+[▏▎▍▌▋▊▉]? +€5\.00 +1[67]%/);
+assert.match(o, /€50\.00 given\*\* in 5 transfers/);
+assert.match(o, /```\nÄrzte ohne Grenzen ★50% +█+[▏▎▍▌▋▊▉]? +€30\.00 +60%/, 'bar chart with targets, largest first');
+assert.match(o, /Welthungerhilfe ★20% +€0\.00 +0%/);
 const month = new Date().toLocaleString('en-US', { month: 'short' });
-assert.match(o, new RegExp(`\\n${month}  █{20}  €30\\.\\d\\d\\n`), 'month bars');
+assert.match(o, new RegExp(`\\n${month}  █{20}  €50\\.00\\n`), 'month bars');
 o = run(['history']);
 assert.match(o, /\| Date \| Organization \| Amount \| Reference \|/);
 o = run(['history', 'export']);
 const csv = fs.readFileSync(path.join(env.ATTENTION_HOME, 'donations.csv'), 'utf8');
-assert.equal(csv.trim().split('\n').length, 5);
-ok('impact per favorite, history, CSV export');
+assert.equal(csv.trim().split('\n').length, 6);
+ok('impact per favorite with targets, history, CSV export');
 
 // --- the Desktop app gets tables instead of code-block charts ---
 const desk = (args) => execFileSync(process.execPath, [cli, ...args], { env: { ...env, ATTENTION_SURFACE: undefined, CLAUDE_CODE_ENTRYPOINT: 'claude-desktop' }, encoding: 'utf8' });
 o = desk(['impact']);
 assert.ok(!o.includes('```'), 'no code block on desktop');
-assert.match(o, /\| Ärzte ohne Grenzen ★ \| €20\.\d\d \| `█+[▏▎▍▌▋▊▉]?` \d+% \|/);
+assert.match(o, /\| Ärzte ohne Grenzen \| €30\.00 \| `█+[▏▎▍▌▋▊▉]?` 60% \| 50% \|/);
 assert.match(o, /\| Month \| Given \|/);
 o = desk(['status']);
 assert.ok(!o.includes('```'), 'no code block on desktop');
 assert.match(o, /\| Today \| Last 14 days \| Given \|/);
-assert.match(o, /\*\*€\d+\.\d\d\*\* of €10\.00 `[▰▱]{10}`/);
+assert.match(o, /\*\*€\d+\.\d\d\*\* of a €10\.00 bucket `[▰▱]{10}`/);
 ok('desktop layout for status and impact');
 
 // --- status line styles ---
@@ -199,9 +214,11 @@ ok('status line styles');
 
 // --- help, version, validation ---
 assert.match(run(['help']), /\/attention:impact/);
-assert.match(run(['version']), /0\.3\.0/);
-assert.match(run(['favorites', 'add', '--custom-name', 'Mein Verein e.V.', '--custom-iban', 'DE00 1234 5678 9012 3456 78']), /not valid/);
-assert.match(run(['config', 'mode', 'party']), /Mode must be/);
+assert.match(run(['version']), /0\.4\.0/);
+assert.match(run(['favorites', 'add', 'nope']), /Unknown charity "nope"/);
+assert.match(run(['config', 'mix', 'msf:50,unicef:40']), /add up to 90%/);
+assert.match(run(['config', 'rate', 'cheap']), /Unknown rate/);
+assert.match(run(['config', 'bucket', '0']), /between €1/);
 ok('help, version, input checks');
 
 // --- statusline uninstall restores the original ---
@@ -216,18 +233,14 @@ for (const args of [['status'], ['impact'], ['help'], ['config'], ['history'], [
 }
 ok('no emoji in command output');
 
-// --- daily history is booked by message date, and old ledgers are rebuilt once ---
+// --- daily history is booked by message date ---
 const localDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const twoDaysAgo = Date.now() - 2 * 864e5;
 fs.appendFileSync(s1, msg('msg_old_day', U(4_000_000, 0, 0, 0), new Date(twoDaysAgo).toISOString()) + '\n');
 run(['setup', '--since', localDay(Date.now() - 5 * 864e5)]);
 ledger = json('ledger.json');
 assert.equal(ledger.daily[localDay(twoDaysAgo)], 4_000_000, 'booked to the day the message was sent');
-fs.writeFileSync(path.join(env.ATTENTION_HOME, 'ledger.json'), JSON.stringify({ ...ledger, dailyByDate: undefined, daily: { [localDay(Date.now())]: 99e6 } }));
-run(['status']);
-assert.equal(json('ledger.json').daily[localDay(twoDaysAgo)], 4_000_000, 'pre-0.3.0 history rebuilt by message date');
-assert.equal(json('ledger.json').dailyByDate, true);
-ok('daily history by message date, old ledgers rebuilt');
+ok('daily history by message date');
 
 // --- state never contains transcript text ---
 for (const f of fs.readdirSync(env.ATTENTION_HOME)) {

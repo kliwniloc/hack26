@@ -4,15 +4,18 @@
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
   import { loadCharityCatalog } from './charity-catalog.js';
+  import ReminderPreview from './ReminderPreview.svelte';
   import { formatEuro } from './giving.js';
+  import { buckets, daysPerBucket, estimate, monthlyCents, profiles, rates } from './estimate.svelte.js';
 
   const siteBase = import.meta.env.BASE_URL;
   let catalogRequest = $state(loadCharityCatalog(siteBase));
   const steps = [
-    { title: 'Connect your agent', icon: 'terminal', text: 'The planned extension will use the token usage data available from Claude Code or another supported coding agent.' },
-    { title: 'Pick a percentage', icon: 'percent', text: 'Choose a share of your estimated token spend as your giving goal. Start with whatever feels right for you.' },
-    { title: 'Get a gentle nudge', icon: 'heart', text: 'See a reminder with a suggested amount. You decide when to give and make the donation yourself.' },
+    { title: 'Count your tokens', icon: 'terminal', text: 'The Claude Code plugin counts the tokens you use, on your own computer. Nothing is sent anywhere.' },
+    { title: 'Pick a rate', icon: 'percent', text: 'Choose a few cents per million tokens and a bucket size. Your usage fills the bucket as you code.' },
+    { title: 'Get a gentle nudge', icon: 'heart', text: 'When a bucket is full, Attention lets you know. You donate it with one QR scan, whenever you like.' },
   ];
   const fireflies = [
     [8, 55, 1, 7, 5], [16, 71, 2, 6, 3], [21, 56, 1, 8, 5], [25, 77, 3, 9, 1],
@@ -47,14 +50,9 @@
     ['M244 204h12m4 0h6', 9, 5], ['M196 214h16m4 0h8', 8, 4],
     ['M228 232h17m4 0h7', 9, 2],
   ];
-  const percentages = [1, 3, 5, 10];
-  const budgets = [20, 50, 100, 250];
   const titleTop = 'Attention is all';
   const titleBottom = 'They need.';
   const titleLength = titleTop.length + titleBottom.length;
-  let share = $state(5);
-  let budget = $state(50);
-  let donation = $derived(formatEuro(budget * share));
   let paused = $state(false);
   let typed = $state(0);
   let showCursor = $state(true);
@@ -125,7 +123,6 @@
 {#snippet arrow(direction = 'diagonal')}
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
     {#if direction === 'down'}<path d="M8 2v11m-4-4 4 4 4-4" />
-    {:else if direction === 'up'}<path d="M8 14V3m-4 4 4-4 4 4" />
     {:else}<path d="M4 12l8-8M5 4h7v7" />{/if}
   </svg>
 {/snippet}
@@ -235,7 +232,7 @@
         {@render titleLine(titleTop, 0)}
         <em>{@render titleLine(titleBottom, titleTop.length, true)}</em>
       </h1>
-      <p class="hero-description">Turn a little of what you spend on AI coding into a habit of giving. Set a percentage, get a gentle reminder, and donate on your own terms.</p>
+      <p class="hero-description">Turn a little of what you spend on AI coding into a habit of giving. Pick a rate, get a gentle reminder when a bucket is full, and donate on your own terms.</p>
       <div class="hero-actions">
         <a class="button button-bright" href={`${siteBase}install/`}>Install {@render arrow()}</a>
         <a class="button button-outline" href="#how">See how it works {@render arrow('down')}</a>
@@ -279,38 +276,52 @@
       <div class="demo-copy">
         <p class="eyebrow section-index"><span>02</span> INTERACTIVE DEMO</p>
         <h2 id="demo-title">Try a little <em>generosity.</em></h2>
-        <p>Pick an example monthly spend and a giving percentage. The preview shows what your reminder could look like.</p>
+        <p>Estimate how much you code and pick a rate and a bucket size. The preview shows the reminder exactly as the plugin draws it.</p>
         <fieldset>
-          <legend>Monthly AI spend</legend>
+          <legend>How much do you code?</legend>
           <div class="option-row">
-            {#each budgets as amount}
-              <button type="button" aria-pressed={budget === amount} onclick={() => budget = amount}>€{amount}</button>
+            {#each profiles as profile}
+              <button type="button" aria-pressed={estimate.tokens === profile.tokens} onclick={() => estimate.tokens = profile.tokens}>{profile.label}</button>
+            {/each}
+          </div>
+          <label class="token-field">
+            <input type="number" min="1" max="100000" step="1" inputmode="numeric" bind:value={estimate.tokens} />
+            <span>million weighted tokens a month · <code>/attention:status</code> shows yours</span>
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Rate per million weighted tokens</legend>
+          <div class="option-row">
+            {#each rates as rate}
+              <button type="button" aria-pressed={estimate.rate === rate.id} onclick={() => estimate.rate = rate.id}>{rate.label} €{rate.eur.toFixed(rate.eur < 0.1 && rate.eur * 100 % 1 ? 3 : 2)}</button>
             {/each}
           </div>
         </fieldset>
         <fieldset>
-          <legend>Giving percentage</legend>
+          <legend>Bucket size</legend>
           <div class="option-row">
-            {#each percentages as percent}
-              <button type="button" aria-pressed={share === percent} onclick={() => share = percent}>{percent}%</button>
+            {#each buckets as size}
+              <button type="button" aria-pressed={estimate.bucket === size} onclick={() => estimate.bucket = size}>€{size}</button>
             {/each}
           </div>
         </fieldset>
       </div>
-      <div class="preview">
-        <div class="preview-top"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>REMINDER PREVIEW</span><span class="mock-tag">DEMO</span></div>
-        <div class="preview-body">
-          <p class="command"><span>❯</span> monthly giving summary</p>
-          <dl>
-            <div><dt>Example AI spend</dt><dd>{formatEuro(budget * 100)}</dd></div>
-            <div><dt>Giving goal</dt><dd>{share}%</dd></div>
-          </dl>
-          <div class="result" aria-live="polite" aria-atomic="true">
-            {@render pixelIcon('heart')}
-            <div><span>Suggested donation</span><strong>{donation}</strong></div>
+      <div class="demo-window">
+        {#await catalogRequest}
+          <ReminderPreview />
+        {:then catalog}
+          <ReminderPreview names={Object.fromEntries(catalog.charities.map(c => [c.id, c.name]))} />
+        {:catch}
+          <ReminderPreview />
+        {/await}
+        <div class="result" aria-live="polite" aria-atomic="true">
+          {@render pixelIcon('heart')}
+          <div>
+            <span>About {formatEuro(monthlyCents())} a month</span>
+            <strong>{daysPerBucket() ? `A €${estimate.bucket} bucket every ${daysPerBucket()} day${daysPerBucket() === 1 ? '' : 's'}` : 'Enter your usage'}</strong>
           </div>
-          <p class="demo-note">Example only. No account, tracking, or payment.</p>
         </div>
+        <p class="demo-note">Weighted tokens: input ×1, output ×5, cache writes ×1.25, cache reads ×0.1. Example only; nothing is tracked or charged.</p>
       </div>
     </div>
   </section>
@@ -323,6 +334,7 @@
     {:catch}
       {@render catalogStatus(true)}
     {/await}
+    <div class="giving-sprout">{@render pixelIcon('sprout')}</div>
   </div>
 
   <section class="mission section" id="mission" aria-labelledby="mission-title">
@@ -333,18 +345,11 @@
       </div>
       <div class="mission-copy">
         <p>AI coding uses electricity, and some of it still comes from fossil fuels. It raises ethical questions, too: whose work goes into training these tools, who benefits from them, and who bears the costs?</p>
-        <p>Attention is all They need is a way to respond by doing some good in return. The idea is simple: set aside a small percentage of what you spend on AI coding and give it to organizations doing work you believe in.</p>
+        <p>Attention is all They need is a way to respond by doing some good in return. The idea is simple: set aside a few cents for every million tokens you use on AI coding and give it to organizations doing work you believe in.</p>
         <p>That might mean protecting forests, supporting medical care, or helping people get a meal. You choose where the money goes. The goal is to make giving a regular part of how we build, rather than something we only do when we remember.</p>
       </div>
     </div>
-    <div class="mission-sprout">{@render pixelIcon('sprout')}</div>
   </section>
 </main>
 
-<footer>
-  <div class="container footer-inner">
-    <Wordmark href="#top" />
-    <span>Made for people who build.</span>
-    <a class="back-top" href="#top">Back to top {@render arrow('up')}</a>
-  </div>
-</footer>
+<SiteFooter home />

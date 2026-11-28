@@ -1,5 +1,5 @@
 ---
-description: "Every transfer, newest first; `export` writes a CSV for your tax records · v0.3.0"
+description: "Every transfer, newest first; `export` writes a CSV for your tax records · v0.4.0"
 argument-hint: "[export]"
 allowed-tools: Bash(node:*)
 ---

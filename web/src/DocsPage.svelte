@@ -3,6 +3,7 @@
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
 
   const siteBase = import.meta.env.BASE_URL;
   const sections = [
@@ -57,7 +58,7 @@
 <svelte:window onhashchange={updateSection} />
 
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" id="top">
   <div class="header-inner">
     <Wordmark />
     <div class="header-actions">
@@ -201,6 +202,8 @@
     </article>
   </div>
 </main>
+
+<SiteFooter />
 
 <style>
   .docs-page { min-height: calc(100svh - 72px); background: var(--paper); }

@@ -28,8 +28,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .wordmark img { flex: none; }
 .brand-dot { color: var(--leaf); }
 .header-actions { display: flex; align-items: center; gap: clamp(10px, 2vw, 24px); }
-.scene-bar, .back-top { font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .09em; }
-.back-top:hover { color: var(--leaf); }
+.scene-bar { font: 400 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .09em; }
 
 .hero {
   position: relative;
@@ -163,7 +162,7 @@ h3 { font: 700 clamp(21px, 2.3vw, 28px)/1.11 var(--display); letter-spacing: -.0
 .step p { color: var(--muted); font-size: 16px; line-height: 1.55; max-width: 32ch; }
 
 .demo { background: var(--paper-alt); border-top: 1px solid var(--line); }
-.demo-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: clamp(32px, 7vw, 116px); }
+.demo-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(32px, 5vw, 80px); }
 .demo-copy h2 { max-width: 9ch; }
 .demo-copy > p:not(.eyebrow) { max-width: 45ch; }
 fieldset { padding: 0; margin: 21px 0 0; border: 0; min-inline-size: 0; }
@@ -198,12 +197,9 @@ legend { padding: 0; font: 11px/1.4 var(--mono); text-transform: uppercase; lett
 .mission-copy p { line-height: 1.6; text-wrap: pretty; }
 .mission-copy p:first-child { font-size: clamp(17px, 2vw, 21px); }
 .mission-copy p + p { margin-top: 16px; color: var(--muted); }
-.mission-sprout { position: absolute; pointer-events: none; right: clamp(0px, 4vw, 56px); bottom: 0; color: var(--leaf); opacity: .13; }
-.mission-sprout svg { display: block; width: 160px; height: 160px; }
-footer { background: var(--chrome); color: var(--muted); border-top: 1px solid var(--line); }
-.footer-inner { min-height: 85px; display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: 14px; }
-footer .wordmark { color: var(--ink); }
-.back-top { display: flex; gap: 8px; align-items: center; }
+#configure { position: relative; }
+.giving-sprout { position: absolute; pointer-events: none; right: clamp(14px, 4vw, 56px); bottom: 0; width: clamp(68px, 10vw, 128px); color: var(--leaf); opacity: .13; }
+.giving-sprout svg { display: block; width: 100%; height: auto; }
 
 @media (max-width: 850px) {
   :root { --frame: calc(100% - 56px); }
@@ -232,12 +228,18 @@ footer .wordmark { color: var(--ink); }
   .step h3 { margin-top: 14px; }
   .demo-layout, .mission-grid { grid-template-columns: 1fr; gap: 25px; }
   .preview { margin-right: 6px; }
-  .mission-sprout { right: -22px; }
-  .footer-inner { flex-wrap: wrap; padding-block: 20px; gap: 16px; }
-  .footer-inner > span { order: 1; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .title-measure { visibility: visible; }
   .title-typed { visibility: hidden; }
 }
+
+/* The estimator's token field, under the usage profiles. */
+.token-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.token-field input { width: 110px; min-height: 38px; padding: 6px 8px; border: 1px solid var(--line-strong); background: var(--surface-subtle); color: var(--ink); font: 14px var(--mono); }
+.token-field input:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
+.demo-window { min-width: 0; }
+.demo-window .demo-note { margin-top: 14px; }
+.demo-window .result { margin-top: 18px; }
+.demo-window .result strong { font-size: clamp(22px, 3vw, 30px); }

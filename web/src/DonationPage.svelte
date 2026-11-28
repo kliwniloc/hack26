@@ -3,6 +3,7 @@
   import DonationGrove from './DonationGrove.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
   import { decimalAmount, donationPath, epcPayload, parseDonationAmount } from './donation.js';
   import { formatEuro } from './giving.js';
 
@@ -58,7 +59,7 @@
 </svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" id="top">
   <div class="header-inner">
     <Wordmark />
     <ThemeToggle />
@@ -151,6 +152,8 @@
     {/if}
   </div>
 </main>
+
+<SiteFooter />
 
 <style>
   .donation-page { min-height: calc(100svh - 72px); background: var(--paper); position: relative; isolation: isolate; }

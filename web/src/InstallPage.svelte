@@ -3,6 +3,8 @@
   import SiteNav from './SiteNav.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
   import Wordmark from './Wordmark.svelte';
+  import SiteFooter from './SiteFooter.svelte';
+  import { hasMix, setupArgs } from './estimate.svelte.js';
 
   const siteBase = import.meta.env.BASE_URL;
   const repository = 'kliwniloc/hack26';
@@ -10,7 +12,12 @@
   const marketplaceAdd = `claude plugin marketplace add ${repository}`;
   const pluginInstall = 'claude plugin install attention@attention-is-all-they-need --scope user';
   const terminalCommands = `${marketplaceAdd}\n${pluginInstall}`;
-  const prompt = `Help me install “Attention is all They need”, the Claude Code donation reminder plugin.
+  // With a giving mix from the home page, Claude also runs the setup step right
+  // after installing, so the plugin starts with the visitor's choices.
+  const setupStep = $derived(hasMix()
+    ? `After installing, set it up with my choices from the website: find the plugin folder with claude plugin list, then run node "<plugin folder>/scripts/attention.mjs" setup ${setupArgs()}. If you can't run it, tell me to start a new Claude Code session and run /attention:setup ${setupArgs()} instead. Don't create a donation request.`
+    : `Check with claude plugin list. Tell me to start a new Claude Code session and run /attention:setup. Don't change my giving settings or create a donation request.`);
+  const prompt = $derived(`Help me install “Attention is all They need”, the Claude Code donation reminder plugin.
 
 Use only the default branch of ${repositoryUrl}. Check that Node.js 18 or newer is on my PATH. Read .claude-plugin/marketplace.json and verify that attention@attention-is-all-they-need points to ./plugins/attention. If you can't access or verify the package, stop and explain why. Don't substitute another plugin.
 
@@ -19,7 +26,7 @@ ${terminalCommands}
 
 Skip registration if the same source is already registered. If that marketplace name points to a different repo or branch, stop and explain the conflict. Don't bypass permissions or run an install script.
 
-Check with claude plugin list. Tell me to start a new Claude Code session and run /attention:setup. Don't change my giving settings or create a donation request. If you can't run the commands, show me how to run them myself.`;
+Check with claude plugin list. ${setupStep} If you can't run the commands, show me how to run them myself.`);
 
   let promptText = $state();
   let copyStatus = $state('');
@@ -48,7 +55,7 @@ Check with claude plugin list. Tell me to start a new Claude Code session and ru
 </svelte:head>
 
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header">
+<header class="site-header" id="top">
   <div class="header-inner">
     <Wordmark />
     <div class="header-actions">
@@ -100,6 +107,8 @@ Check with claude plugin list. Tell me to start a new Claude Code session and ru
     </section>
   </div>
 </main>
+
+<SiteFooter />
 
 <style>
   .install-page { position: relative; isolation: isolate; min-height: calc(100svh - 72px); background: var(--paper); }

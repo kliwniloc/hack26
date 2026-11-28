@@ -1,5 +1,5 @@
 ---
-description: "Installed attention version and what changed · v0.3.0"
+description: "Installed attention version and what changed · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

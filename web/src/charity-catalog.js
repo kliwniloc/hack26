@@ -1,4 +1,7 @@
 export const charityCatalogPath = 'data/charities.json';
+// The catalog lives in the Claude Code plugin, which ships a copy of it; the
+// build copies it to `charityCatalogPath` (see vite.config.js).
+export const charityCatalogSource = '../plugins/attention/data/charities.json';
 
 const isText = value => typeof value === 'string' && value.trim().length > 0 && !/[\r\n]/.test(value);
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -31,7 +34,8 @@ export function validateCharityCatalog(catalog) {
     if (!isRecord(charity) || !isId(charity.id) || ids.has(charity.id)) throw new Error('Invalid or duplicate charity ID');
     ids.add(charity.id);
     if (!isId(charity.cause) || !Object.hasOwn(causes, charity.cause) ||
-        ![charity.name, charity.description, charity.about].every(isText) || !isHttps(charity.website)) {
+        ![charity.name, charity.description, charity.about].every(isText) || !isHttps(charity.website) ||
+        (charity.shortName !== undefined && !(isText(charity.shortName) && charity.shortName.length <= 24))) {
       throw new Error(`Invalid charity profile: ${charity.id}`);
     }
     const account = charity.donation;

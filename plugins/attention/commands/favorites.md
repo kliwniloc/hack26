@@ -1,6 +1,6 @@
 ---
-description: "Show all charities, add or remove favorites, or add your own · v0.3.0"
-argument-hint: "[add <id> | remove <id>] [--custom-name … --custom-iban …]"
+description: "Show all charities; add or remove favorites (the mix rebalances) · v0.4.0"
+argument-hint: "[add <id> | remove <id>]"
 allowed-tools: Bash(node:*)
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: "Install, remove or restyle the pixel-tree status line · v0.3.0"
+description: "Install, remove or restyle the pixel-tree status line · v0.4.0"
 argument-hint: "[install|uninstall|tree|compact|minimal]"
 allowed-tools: Bash(node:*)
 ---

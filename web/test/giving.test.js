@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import catalog from '../public/data/charities.json' with { type: 'json' };
+import catalog from '../../plugins/attention/data/charities.json' with { type: 'json' };
 import { allocateMonthly, budgetToCents, maxBudget, rebalanceShares, setShare, splitEvenly } from '../src/giving.js';
 
 const { causes, charities } = catalog;

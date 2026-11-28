@@ -1,5 +1,5 @@
 ---
-description: "Balance, tree and the last 14 days · v0.3.0"
+description: "Balance, tree and the last 14 days · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

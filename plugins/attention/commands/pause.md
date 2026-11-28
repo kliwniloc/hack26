@@ -1,5 +1,5 @@
 ---
-description: "Stop counting tokens for now · v0.3.0"
+description: "Stop counting tokens for now · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

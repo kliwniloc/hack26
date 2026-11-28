@@ -89,13 +89,15 @@ async function loadState($) {
   const qr = pending ? await readJson($, `${dir}/qr.json`) : null;
   const config = await readJson($, `${dir}/config.json`);
   const builtIn = await readJson($, `${$.plugin.root}/data/charities.json`);
-  const catalog = [...(builtIn?.charities || []), ...(config?.customCharities || [])];
+  const manifest = await readJson($, `${$.plugin.root}/.claude-plugin/plugin.json`);
+  const site = config?.site || manifest?.homepage || '';
+  const catalog = builtIn?.charities || [];
   const history = [...(ledger?.donations || [])].sort((x, y) => String(y.date).localeCompare(String(x.date)));
   // The last 14 local days in euros, as /attention:status shows them.
   const rate = Number(config?.rate) || 0;
   const days = Array.from({ length: 14 }, (_, i) => localDay(Date.now() - (13 - i) * 864e5));
   const daily = days.map((d) => ((Number(ledger?.daily?.[d]) || 0) / 1e6) * rate);
-  return { dir, summary, config, catalog, pending, given, history, daily, days, months: lastMonths(perMonth), qr: qr?.reference === pending?.reference ? qr : null };
+  return { dir, site, summary, config, catalog, pending, given, history, daily, days, months: lastMonths(perMonth), qr: qr?.reference === pending?.reference ? qr : null };
 }
 
 function localDay(ms) {
@@ -177,7 +179,9 @@ function columnsSvg(months, width = GRID) {
   return `${svgOpen(height)}${cols}</svg>`;
 }
 
-const PALETTE = ['#66bb6a', '#2e7d32', '#a5d6a7', '#8d6246', '#ef5350', '#26a69a', '#c0ca33'];
+// The donut uses the website's giving-mix colors (web/src/GivingConfigurator.svelte),
+// so a mix looks the same on the site and in the panel.
+const PALETTE = ['#bce88b', '#85c9ab', '#e9c881', '#a1cfa1', '#88c6ce', '#dfaa94', '#ccd789', '#bdb4e0'];
 
 /** Big figures with a small label under each, side by side. */
 function statsSvg(items) {
@@ -349,29 +353,57 @@ function treeView(e, els, stage, alt) {
   return h(Text, { dimColor: true }, alt);
 }
 
+/** Whole shares for `weights`, adding up to `total` (largest remainder; as the website's giving.js). */
+function apportion(total, weights) {
+  if (!weights.length) return [];
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const divisor = sum || weights.length;
+  const rows = weights.map((w) => ({ amount: Math.floor((total * (sum ? w : 1)) / divisor), remainder: (total * (sum ? w : 1)) % divisor }));
+  const leftover = total - rows.reduce((a, r) => a + r.amount, 0);
+  [...rows].sort((a, b) => b.remainder - a.remainder).slice(0, leftover).forEach((r) => { r.amount += 1; });
+  return rows.map((r) => r.amount);
+}
+
+/** Set one share; the others take the rest in proportion (the website's setShare). */
+function setShare(entries, id, percent) {
+  const others = entries.filter((e) => e.id !== id);
+  const rest = apportion(100 - percent, others.map((e) => e.percent));
+  return entries.map((e) => (e.id === id ? { id, percent } : { id: e.id, percent: rest[others.indexOf(e)] }));
+}
+
+const mixText = (entries) => entries.map((e) => `${e.id}:${e.percent}`).join(',');
+
 /** Settings: each Select runs `attention.mjs config <key> <value>`. */
 function settingsView($, els, config, catalog, isTerminal) {
   const { Box, Text, Select } = els;
   const withCurrent = (options, value, label) => (options.some((o) => o.value === value) ? options : [...options, { value, label }]);
   const rate = config.rateLabel === 'custom' ? String(config.rate) : config.rateLabel || 'standard';
-  const threshold = String(config.threshold ?? 10);
+  const bucket = String(config.bucket ?? 10);
   const giving = [
     { key: 'rate', label: 'Rate', value: rate, options: withCurrent([
-      { value: 'light', label: 'Light · €0.02 per 1M' },
+      { value: 'light', label: 'Light · €0.025 per 1M' },
       { value: 'standard', label: 'Standard · €0.05 per 1M' },
-      { value: 'generous', label: 'Generous · €0.15 per 1M' },
+      { value: 'generous', label: 'Generous · €0.10 per 1M' },
+      { value: 'committed', label: 'Committed · €0.25 per 1M' },
     ], rate, `Custom · ${money(config.rate)} per 1M`) },
-    { key: 'threshold', label: 'Donate at', value: threshold, options: withCurrent(
-      ['5', '10', '20', '25', '50'].map((v) => ({ value: v, label: money(v) })), threshold, money(threshold)) },
-    (config.favorites?.length || 0) > 1 ? { key: 'mode', label: 'Mode', value: config.mode || 'rotate', options: [
-      { value: 'rotate', label: 'Rotate · one favorite each time' },
-      { value: 'split', label: 'Split · share every donation' },
-    ] } : null,
-    { key: 'round', label: 'Rounding', value: config.round || 'none', options: [
-      { value: 'none', label: 'Exact cents' },
-      { value: 'up', label: 'Up to whole euros' },
-    ] },
-  ].filter(Boolean);
+    { key: 'bucket', label: 'Bucket', value: bucket, options: withCurrent(
+      ['5', '10', '20', '50'].map((v) => ({ value: v, label: money(v) })), bucket, money(bucket)) },
+  ];
+  // The mix: one target share per favorite. Changing one rebalances the
+  // others in proportion, as the website's giving mix does.
+  const mix = config.mix || {};
+  const names = Object.fromEntries(catalog.map((c) => [c.id, c.name]));
+  const shares = (config.favorites || []).length > 1 ? (config.favorites || []).map((id) => {
+    const value = String(mix[id] ?? 0);
+    const options = Array.from({ length: 21 }, (_, i) => String(i * 5));
+    return {
+      key: `mix-${id}`,
+      label: names[id] || id,
+      value,
+      options: withCurrent(options.map((v) => ({ value: v, label: `${v}%` })), value, `${value}%`),
+      run: (picked) => ['config', 'mix', mixText(setShare(config.favorites.map((x) => ({ id: x, percent: mix[x] ?? 0 })), id, Number(picked)))],
+    };
+  }) : [];
   const display = [
     { key: 'statusline', label: 'Status line', value: config.statuslineStyle || 'tree', options: [
       { value: 'tree', label: 'Tree · three rows' },
@@ -384,7 +416,7 @@ function settingsView($, els, config, catalog, isTerminal) {
     ...(isTerminal ? { label: f.label } : {}),
     value: f.value,
     options: f.options,
-    onSelect: (value) => runCli($, 'settings', ['config', f.key, value], `Saved: ${f.label.toLowerCase()} → ${f.options.find((o) => o.value === value)?.label || value}`),
+    onSelect: (value) => runCli($, 'settings', f.run ? f.run(value) : ['config', f.key, value], `Saved: ${f.label} → ${f.options.find((o) => o.value === value)?.label || value}`),
   });
   // The terminal: the Select draws its label. The desktop app: a label on the
   // left and the dropdown on the right, so the dropdowns line up.
@@ -394,6 +426,7 @@ function settingsView($, els, config, catalog, isTerminal) {
     h(Text, { bold: true }, title), ...fields.map(field));
   return h(Box, { flexDirection: 'column', gap: 1 },
     group('Giving', giving),
+    shares.length ? group('Mix', shares) : null,
     group('Display', display),
     favoritesView($, els, config, catalog, isTerminal));
 }
@@ -415,7 +448,7 @@ function favoritesView($, els, config, catalog, isTerminal) {
     h(Text, { bold: true }, 'Favorites'),
     // A row of chips on the desktop app, one per line in the terminal.
     isTerminal ? h(Box, { flexDirection: 'column' }, ...chips) : h(Box, { flexDirection: 'row', gap: 1, flexWrap: 'wrap' }, ...chips),
-    h(Text, { dimColor: true }, 'Add your own: /attention:favorites add --custom-name … --custom-iban …'));
+    h(Text, { dimColor: true }, 'A new favorite gets an equal share; the others shrink in proportion.'));
 }
 
 /** A desktop row: label on the left, amount right-aligned, no grid. */
@@ -448,7 +481,7 @@ function render($, e, state, which) {
   const els = $.ui.resolve(e);
   const { Box, Text, Button, Markdown, Progress } = els;
   const Svg = drawsSvg(e, els) ? els.Svg : null;
-  const { summary, config, catalog, pending, given, history, daily, days, dir, months, qr } = state;
+  const { summary, config, catalog, pending, given, history, daily, days, site, months, qr } = state;
 
   if (!summary?.configured) {
     return h(Box, { flexDirection: 'column' },
@@ -549,7 +582,7 @@ function render($, e, state, which) {
           h(Svg, { source: part.svg, alt: `GiroCode for ${money(part.amount)} to ${part.holder}`, width: 168 }),
           h(Text, { bold: true }, `${money(part.amount)} · ${part.name}`),
           h(Text, { dimColor: true }, part.iban)))) : null,
-      pending && !(qr && Svg) ? h(Markdown, { text: `[Open the QR page again](${fileUrl(`${dir}/donation.html`)})` }) : null);
+      pending && !(qr && Svg) ? h(Markdown, { text: `[Open the donation page](${donationUrl(site, pending.charityId, pending.amount)})` }) : null);
     // Few actions and no keys: the pane is meant to stay open quietly.
     // Donate; while a transfer is open, Done or Cancel instead.
     actions = pending ? [
@@ -596,9 +629,9 @@ function closed(which, next, e) {
   return next(e);
 }
 
-function fileUrl(path) {
-  const p = path.replace(/\\/g, '/');
-  return encodeURI(`file://${p.startsWith('/') ? '' : '/'}${p}`);
+/** The website's donation page for one transfer (it shows the same QR code). */
+function donationUrl(site, id, amount) {
+  return `${site}donate/${encodeURIComponent(id)}/?amount=${(Number(amount) || 0).toFixed(2)}`;
 }
 
 /** @type {import('claude-code').Register} */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import catalog from '../public/data/charities.json' with { type: 'json' };
+import catalog from '../../plugins/attention/data/charities.json' with { type: 'json' };
 import { loadCharityCatalog, validateCharityCatalog } from '../src/charity-catalog.js';
 
 const base = '/~wilk/hack26/';

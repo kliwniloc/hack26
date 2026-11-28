@@ -1,5 +1,5 @@
 ---
-description: "Open the QR page (GiroCode) for your balance; `cancel` drops an open request · v0.3.0"
+description: "Give the current bucket: opens its donation page with the QR code; `cancel` drops an open one · v0.4.0"
 argument-hint: "[cancel]"
 allowed-tools: Bash(node:*)
 ---
