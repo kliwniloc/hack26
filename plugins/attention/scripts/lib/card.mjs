@@ -42,7 +42,7 @@ function textRows(s, p) {
   if (!s || !s.configured) {
     return [p.bold('attention'), `${p.dim('plant your tree →')} ${p.leafBold('/attention:setup')}`, p.dim('turn tokens into donations')];
   }
-  const to = s.mode === 'split' ? s.favorites.join(p.dim(' + ')) : (s.charityName || s.charity);
+  const to = s.charityName || s.charity;
   const line3 = `${p.dim('today')} ${p.leaf(`+${eur(s.today)}`)}${sep}${p.dim('given')} ${p.bold(eur(s.donated))}`;
   if (s.paused) {
     return [`${p.bold('attention')} ${p.grey('paused')}${sep}${p.grey(`${eur(s.amount)} / ${eurShort(s.threshold)}`)}`, `${p.dim('not counting →')} /attention:resume`, `${p.dim('given')} ${eur(s.donated)}`];
@@ -53,10 +53,10 @@ function textRows(s, p) {
   if (s.due) {
     return [`${p.bold('attention')}${sep}${p.fruit(`${eur(s.amount)} ready`)} ${p.dim('for')} ${p.bold(to)}`, `${p.dim('one QR scan →')} ${p.leafBold('/attention:donate')}`, line3];
   }
-  const next = s.mode === 'rotate' && s.next ? p.dim(` · then ${s.nextName || s.next}`) : '';
+  const next = s.next ? p.dim(` · then ${s.nextName || s.next}`) : '';
   return [
     `${p.bold('attention')}${sep}${p.leafBold(eur(s.amount))} ${p.dim(`/ ${eurShort(s.threshold)}`)}  ${bar(s.progress)} ${p.dim(`${Math.round(s.progress * 100)}%`)}`,
-    `${p.dim('for')} ${s.mode === 'split' ? to : p.bold(to)}${next}`,
+    `${p.dim('for')} ${p.bold(to)}${next}`,
     line3,
   ];
 }

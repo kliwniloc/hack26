@@ -1,5 +1,5 @@
 ---
-description: "Demo only: add a simulated balance so the tree bears fruit right away · v0.3.0"
+description: "Demo only: add a simulated balance so a bucket fills right away · v0.4.0"
 argument-hint: "[EUR amount, default 10]"
 allowed-tools: Bash(node:*)
 ---

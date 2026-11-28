@@ -1,5 +1,5 @@
 ---
-description: "All attention commands · v0.3.0"
+description: "All attention commands · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

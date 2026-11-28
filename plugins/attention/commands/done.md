@@ -1,5 +1,5 @@
 ---
-description: "Confirm that you sent the transfer · v0.3.0"
+description: "Confirm that you sent the transfer · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

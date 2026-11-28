@@ -1,5 +1,5 @@
 ---
-description: "Open the attention panel: balance, tree, charts, Donate / Done, settings · v0.3.0"
+description: "Open the attention panel: balance, tree, charts, Donate / Done, settings · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

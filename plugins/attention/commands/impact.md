@@ -1,5 +1,5 @@
 ---
-description: "Given per organization and per month, as charts · v0.3.0"
+description: "Given per organization and per month, as charts · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

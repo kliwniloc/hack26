@@ -1,5 +1,5 @@
 ---
-description: "Count tokens again · v0.3.0"
+description: "Count tokens again · v0.4.0"
 allowed-tools: Bash(node:*)
 ---
 

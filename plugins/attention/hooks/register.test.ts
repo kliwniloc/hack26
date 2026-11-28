@@ -45,7 +45,8 @@ function engine(on: any, files: Files, runs: string[][] = [], afterRun?: (argv: 
   on('env.get', (_: unknown, e: { name: string }) => ({ value: e.name === 'ATTENTION_HOME' ? HOME : undefined }))
   on('session.machine', () => ({ value: { sysname: 'Darwin', release: '24', machine: 'arm64', packageManagers: [], runtimes: ['node'] } }))
   on('fs.read', (_: unknown, e: { path: string }) => {
-    const name = e.path.endsWith('/data/charities.json') ? 'charities.json' : e.path.slice(HOME.length + 1)
+    const name = e.path.endsWith('/data/charities.json') ? 'charities.json'
+      : e.path.endsWith('/.claude-plugin/plugin.json') ? 'plugin.json' : e.path.slice(HOME.length + 1)
     if (!(name in files)) throw new Error('ENOENT')
     return { value: JSON.stringify(files[name]) }
   })
@@ -60,7 +61,7 @@ function engine(on: any, files: Files, runs: string[][] = [], afterRun?: (argv: 
   return clock
 }
 
-const config = { favorites: ['msf', 'wwf'], mode: 'rotate', rate: 0.05, rateLabel: 'standard', threshold: 10, round: 'none', statuslineStyle: 'tree' }
+const config = { version: 3, favorites: ['msf', 'wwf'], mix: { msf: 50, wwf: 50 }, bucketCharity: 'msf', rate: 0.05, rateLabel: 'standard', bucket: 10, statuslineStyle: 'tree' }
 const SURFACES = ['terminal', 'desktop'] as const
 const svgAlts = async (ui: any) => (await ui.findAll({ type: 'Svg' })).map((el: any) => String(el.props.alt))
 
@@ -166,11 +167,14 @@ test('the Settings pane changes settings through the CLI', async ($, on) => {
     runs.length = 0
     const ui = await mount($, surface, 'settings')
     expect(await ui.find({ key: 'donate' })).toBeUndefined()
-    await ui.select({ key: 'threshold', value: '25' })
-    expect(runs.at(-1)?.slice(2)).toEqual(['config', 'threshold', '25'])
-    await ui.select({ key: 'mode', value: 'split' })
-    expect(runs.at(-1)?.slice(2)).toEqual(['config', 'mode', 'split'])
-    expect((await ui.find({ type: 'Text', text: /Saved: mode/ }))?.text).toContain('Split')
+    await ui.select({ key: 'bucket', value: '20' })
+    expect(runs.at(-1)?.slice(2)).toEqual(['config', 'bucket', '20'])
+    await ui.select({ key: 'rate', value: 'committed' })
+    expect(runs.at(-1)?.slice(2)).toEqual(['config', 'rate', 'committed'])
+    // One share changes; the others take the rest in proportion.
+    await ui.select({ key: 'mix-msf', value: '70' })
+    expect(runs.at(-1)?.slice(2)).toEqual(['config', 'mix', 'msf:70,wwf:30'])
+    expect((await ui.find({ type: 'Text', text: /^Saved: Ärzte|^Saved: msf/ }))?.text).toContain('70%')
     await ui.unmount()
   }
 })
@@ -279,7 +283,8 @@ test('/attention:panel opens Status; each command opens its own pane', async ($,
 test('an open transfer shows its QR code inline on desktop, a link in the terminal', async ($, on) => {
   engine(on, {
     'summary.json': summary({ awaitingConfirmation: true }),
-    'ledger.json': ledger({ pendingDonation: { amount: 12.5, reference: 'Spende attention X' } }),
+    'ledger.json': ledger({ pendingDonation: { charityId: 'msf', amount: 12.5, reference: 'Spende attention X' } }),
+    'plugin.json': { name: 'attention', homepage: 'https://example.org/site/' },
     'qr.json': { reference: 'Spende attention X', parts: [{ name: 'Ärzte ohne Grenzen', holder: 'Ärzte ohne Grenzen e.V.', iban: 'DE72 3702 0500 0009 7097 00', amount: 12.5, svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>' }] },
   })
   const desk = await mount($, 'desktop')
@@ -288,7 +293,7 @@ test('an open transfer shows its QR code inline on desktop, a link in the termin
   expect(await desk.find({ type: 'Markdown', text: /Open the QR page/ })).toBeUndefined()
   await desk.unmount()
   const term = await mount($, 'terminal')
-  expect((await term.find({ type: 'Markdown' }))?.props.text).toMatch(/Open the QR page again/)
+  expect((await term.find({ type: 'Markdown' }))?.props.text).toBe('[Open the donation page](https://example.org/site/donate/msf/?amount=12.50)')
   await term.unmount()
 })
 
